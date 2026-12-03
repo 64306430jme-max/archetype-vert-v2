@@ -3,7 +3,7 @@ import io
 import math
 import os
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import pandas as pd
 import streamlit as st
@@ -45,6 +45,72 @@ PROFILS_ENTITE: Dict[str, Dict[str, Any]] = {
     },
 }
 
+DECISIONS_TYPES: Dict[str, Dict[str, Any]] = {
+    "Bâti, ouvertures & isolation (fenêtres, combles, réhabilitation)": {
+        "capex_brut_ke": 420.0,
+        "cofinancements_verts_ke": 150.0,
+        "opex_annuel_var_ke": -38.0,
+        "ges_evites_projet_t": 95.0,
+        "gain_energie_mwh": 280.0,
+        "effet_rebond_pct": 10.0,
+        "vigilance": "Vérifier la ventilation/qualité d'air, la réduction réelle de la dette thermique et le temps de retour.",
+    },
+    "Équipements énergétiques & régulation (PAC, LED, BACS, solaire)": {
+        "capex_brut_ke": 310.0,
+        "cofinancements_verts_ke": 110.0,
+        "opex_annuel_var_ke": -46.0,
+        "ges_evites_projet_t": 120.0,
+        "gain_energie_mwh": 340.0,
+        "effet_rebond_pct": 8.0,
+        "vigilance": "Vérifier l'entretien/maintenance des équipements et l'adéquation aux besoins réels.",
+    },
+    "Flotte de véhicules & mobilité (parc, électrification, piste cyclable, transport)": {
+        "capex_brut_ke": 650.0,
+        "cofinancements_verts_ke": 180.0,
+        "opex_annuel_var_ke": -25.0,
+        "ges_evites_projet_t": 160.0,
+        "gain_energie_mwh": 220.0,
+        "effet_rebond_pct": 15.0,
+        "vigilance": "Surveiller l'empreinte de fabrication/chantier, le kilométrage ou le report modal effectif et les charges fixes.",
+    },
+    "Télétravail & organisation / surfaces (TT, réorganisation sites)": {
+        "capex_brut_ke": 45.0,
+        "cofinancements_verts_ke": 0.0,
+        "opex_annuel_var_ke": -18.0,
+        "ges_evites_projet_t": 55.0,
+        "gain_energie_mwh": 75.0,
+        "effet_rebond_pct": 20.0,
+        "vigilance": "Attention aux effets rebond (domicile, numérique) et au maintien des charges fixes si les surfaces ne sont pas adaptées.",
+    },
+    "Matières, achats & économie circulaire (biosourcés, réemploi, déchets)": {
+        "capex_brut_ke": 180.0,
+        "cofinancements_verts_ke": 65.0,
+        "opex_annuel_var_ke": -12.0,
+        "ges_evites_projet_t": 85.0,
+        "gain_energie_mwh": 90.0,
+        "effet_rebond_pct": 10.0,
+        "vigilance": "Vérifier la disponibilité locale des filières/matières et l'équilibre des coûts d'achat ou de tri.",
+    },
+    "Foncier & infrastructures territoriales (ZAN, friches, aménagements)": {
+        "capex_brut_ke": 2500.0,
+        "cofinancements_verts_ke": 950.0,
+        "opex_annuel_var_ke": 60.0,
+        "ges_evites_projet_t": 340.0,
+        "gain_energie_mwh": 450.0,
+        "effet_rebond_pct": 15.0,
+        "vigilance": "Vigilance sur l'emprise foncière, l'empreinte initiale des travaux, l'OPEX d'entretien et l'horizon de retour.",
+    },
+    "Saisie libre / Décision personnalisée": {
+        "capex_brut_ke": 250.0,
+        "cofinancements_verts_ke": 70.0,
+        "opex_annuel_var_ke": -20.0,
+        "ges_evites_projet_t": 90.0,
+        "gain_energie_mwh": 150.0,
+        "effet_rebond_pct": 10.0,
+        "vigilance": "Décision sur mesure : renseigner vos propres hypothèses chiffrées et vérifier les pièces justificatives.",
+    },
+}
+
 
 def get_secret_or_env(key: str) -> str:
     try:
@@ -70,12 +136,89 @@ def init_supabase_client() -> Optional[Any]:
 def default_dossiers_vert() -> List[Dict[str, Any]]:
     return [
         {
+            "id": "vert-pme-sans-bilan",
+            "nom_cible": "SAS Armor Matériaux & Énergie",
+            "profil_entite": "Entreprise (PME / ETI)",
+            "code_postal": "22000",
+            "code_naf": "25.11Z",
+            "contexte_projet": "Audit d'une PME sans bilan GES préalable : estimation à partir des factures d'énergie, carburants et achats, puis test de décisions (isolation/ouvertures, parc véhicules, télétravail ou saisie libre).",
+            "activer_retrospectif": True,
+            "activer_etat_lieux": True,
+            "activer_projection": True,
+            "ges_retro_n3_t": 620.0,
+            "ges_retro_n1_t": 585.0,
+            "conso_retro_n3_mwh": 1450.0,
+            "conso_retro_n1_mwh": 1380.0,
+            # Estimation rapide depuis données d'activité (quand pas de bilan GES)
+            "est_elec_mwh": 650.0,
+            "est_gaz_mwh": 700.0,
+            "est_carburant_l": 35000.0,
+            "est_achats_ke": 1200.0,
+            "fe_elec_kg_mwh": 55.0,
+            "fe_gaz_kg_mwh": 227.0,
+            "fe_carburant_kg_l": 2.7,
+            "fe_achats_kg_ke": 280.0,
+            # État des lieux à date (T0)
+            "ges_brut_t0_t": 612.0,
+            "energie_t0_mwh": 1350.0,
+            "prix_energie_eur_mwh": 125.0,
+            "part_verte_depenses_pct": 42.0,
+            "dette_thermique_ke": 480.0,
+            "taux_valorisation_dechets_pct": 68.0,
+            "sobriete_fonciere_pct": 80.0,
+            "preuves_validees": False,
+            # Mode décision & liste de décisions
+            "horizon_ans": 5,
+            "mode_decisions": "Avec décisions",
+            "decisions_liste": [
+                {
+                    "nom": "Isolation & changement des ouvertures atelier",
+                    "type_decision": "Bâti, ouvertures & isolation (fenêtres, combles, réhabilitation)",
+                    "capex_brut_ke": 240.0,
+                    "cofinancements_verts_ke": 80.0,
+                    "opex_annuel_var_ke": -22.0,
+                    "ges_evites_projet_t": 58.0,
+                    "gain_energie_mwh": 165.0,
+                    "effet_rebond_pct": 10.0,
+                    "note": "Remplacement menuiseries vétustes et isolation toiture.",
+                },
+                {
+                    "nom": "Télétravail 2j/semaine (fonctions support)",
+                    "type_decision": "Télétravail & organisation / surfaces (TT, réorganisation sites)",
+                    "capex_brut_ke": 15.0,
+                    "cofinancements_verts_ke": 0.0,
+                    "opex_annuel_var_ke": -8.0,
+                    "ges_evites_projet_t": 18.0,
+                    "gain_energie_mwh": 25.0,
+                    "effet_rebond_pct": 20.0,
+                    "note": "Réduction trajets domicile-travail avec prise en compte d'un effet rebond.",
+                },
+            ],
+            "objectif_reduction_ges_pct": 25.0,
+            # Compensation encadrée
+            "compensation_active": False,
+            "part_compensee_objectif_pct": 0.0,
+            "cout_compensation_eur_t": 45.0,
+            "qualite_compensation_ok": True,
+            # Conformité réglementaire
+            "reg_decret_tertiaire": "Partiel",
+            "reg_audit_sme_energie": "Partiel",
+            "reg_decret_bacs": "Non applicable",
+            "reg_taxonomie_dnsh": "Partiel",
+            "reg_cadre_specifique": "Partiel",
+            "nb_red_flags_manuels": 0,
+            "nb_vigilances_manuelles": 1,
+            "diagnostic_editable": "",
+            "recommandations_editables": "",
+            "avis_editable": "",
+        },
+        {
             "id": "vert-coll-mobilite",
-            "nom_cible": "Agglomération — Arbitrage Métro vs Piste cyclable",
+            "nom_cible": "Agglomération — Arbitrage Mobilité & Transition",
             "profil_entite": "Collectivité territoriale",
             "code_postal": "35000",
             "code_naf": "84.11Z",
-            "contexte_projet": "Arbitrage d'infrastructure de mobilité structurante sur le bassin de vie : comparaison d'un projet de ligne/extension de métro (fort CAPEX et génie civil) et d'un réseau structurant de pistes cyclables sécurisées.",
+            "contexte_projet": "Arbitrage d'investissement public et trajectoire territoriale (ex. piste cyclable, métro ou projet saisi librement).",
             "activer_retrospectif": True,
             "activer_etat_lieux": True,
             "activer_projection": True,
@@ -83,25 +226,40 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "ges_retro_n1_t": 13550.0,
             "conso_retro_n3_mwh": 28500.0,
             "conso_retro_n1_mwh": 26800.0,
-            "bilan_retro_note": "Baisse modérée des émissions (-4,6 %) sur N-3 / N-1 : gains sur l'éclairage public LED mais hausse des déplacements périurbains et dette thermique des équipements anciens.",
+            "est_elec_mwh": 14000.0,
+            "est_gaz_mwh": 12200.0,
+            "est_carburant_l": 420000.0,
+            "est_achats_ke": 8500.0,
+            "fe_elec_kg_mwh": 55.0,
+            "fe_gaz_kg_mwh": 227.0,
+            "fe_carburant_kg_l": 2.7,
+            "fe_achats_kg_ke": 280.0,
             "ges_brut_t0_t": 13200.0,
             "energie_t0_mwh": 26200.0,
             "prix_energie_eur_mwh": 135.0,
-            "part_verte_depenses_pct": 38.0,
-            "dette_thermique_ke": 4200.0,
-            "taux_valorisation_dechets_pct": 54.0,
-            "sobriete_fonciere_pct": 62.0,
+            "part_verte_depenses_pct": 48.0,
+            "dette_thermique_ke": 3200.0,
+            "taux_valorisation_dechets_pct": 58.0,
+            "sobriete_fonciere_pct": 70.0,
             "preuves_validees": True,
             "horizon_ans": 10,
-            "option_mobilite": "Piste cyclable structurante (réseau sécurisé)",
-            "capex_brut_ke": 18500.0,
-            "cofinancements_verts_ke": 7400.0,
-            "opex_annuel_var_ke": -320.0,
-            "ges_evites_projet_t": 2450.0,
-            "gain_energie_mwh": 1900.0,
+            "mode_decisions": "Avec décisions",
+            "decisions_liste": [
+                {
+                    "nom": "Réseau structurant de pistes cyclables",
+                    "type_decision": "Flotte de véhicules & mobilité (parc, électrification, piste cyclable, transport)",
+                    "capex_brut_ke": 4800.0,
+                    "cofinancements_verts_ke": 1900.0,
+                    "opex_annuel_var_ke": 45.0,
+                    "ges_evites_projet_t": 890.0,
+                    "gain_energie_mwh": 1150.0,
+                    "effet_rebond_pct": 15.0,
+                    "note": "Report modal progressif sur trajets courts et moyens.",
+                }
+            ],
             "objectif_reduction_ges_pct": 30.0,
             "compensation_active": True,
-            "part_compensee_objectif_pct": 12.0,
+            "part_compensee_objectif_pct": 10.0,
             "cout_compensation_eur_t": 45.0,
             "qualite_compensation_ok": True,
             "reg_decret_tertiaire": "Oui",
@@ -116,58 +274,12 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "avis_editable": "",
         },
         {
-            "id": "vert-pme-industrie",
-            "nom_cible": "SAS Armor Matériaux & Énergie",
-            "profil_entite": "Entreprise (PME / ETI)",
-            "code_postal": "22000",
-            "code_naf": "25.11Z",
-            "contexte_projet": "Plan de décarbonation d'un site industriel : électrification partielle, récupération de chaleur fatale, rénovation thermique d'un hall de 3 400 m² et tri/réemploi des chutes.",
-            "activer_retrospectif": True,
-            "activer_etat_lieux": True,
-            "activer_projection": True,
-            "ges_retro_n3_t": 3100.0,
-            "ges_retro_n1_t": 2890.0,
-            "conso_retro_n3_mwh": 6400.0,
-            "conso_retro_n1_mwh": 6050.0,
-            "bilan_retro_note": "Exposition marquée au gaz et à l'électricité industrielle ; premiers travaux d'isolation engagés mais marge encore sensible aux prix de l'énergie.",
-            "ges_brut_t0_t": 2820.0,
-            "energie_t0_mwh": 5900.0,
-            "prix_energie_eur_mwh": 120.0,
-            "part_verte_depenses_pct": 44.0,
-            "dette_thermique_ke": 950.0,
-            "taux_valorisation_dechets_pct": 76.0,
-            "sobriete_fonciere_pct": 85.0,
-            "preuves_validees": True,
-            "horizon_ans": 5,
-            "option_mobilite": "Sans objet (site industriel / logistique)",
-            "capex_brut_ke": 1400.0,
-            "cofinancements_verts_ke": 480.0,
-            "opex_annuel_var_ke": -185.0,
-            "ges_evites_projet_t": 780.0,
-            "gain_energie_mwh": 1250.0,
-            "objectif_reduction_ges_pct": 35.0,
-            "compensation_active": True,
-            "part_compensee_objectif_pct": 8.0,
-            "cout_compensation_eur_t": 50.0,
-            "qualite_compensation_ok": True,
-            "reg_decret_tertiaire": "Oui",
-            "reg_audit_sme_energie": "Partiel",
-            "reg_decret_bacs": "Non",
-            "reg_taxonomie_dnsh": "Partiel",
-            "reg_cadre_specifique": "Oui",
-            "nb_red_flags_manuels": 0,
-            "nb_vigilances_manuelles": 1,
-            "diagnostic_editable": "",
-            "recommandations_editables": "",
-            "avis_editable": "",
-        },
-        {
-            "id": "vert-ess-tiers-lieu",
+            "id": "vert-ess-diagnostic-seul",
             "nom_cible": "SCIC Tiers-Lieu & Réemploi Solidaire",
             "profil_entite": "Structure ESS",
             "code_postal": "44000",
             "code_naf": "68.20B",
-            "contexte_projet": "Réhabilitation d'une friche existante (2 200 m²) pour accueillir un tiers-lieu d'activité, une recyclerie/matériauthèque et des ateliers d'insertion.",
+            "contexte_projet": "Diagnostic à date et objectifs sans décision d'investissement arrêtée à ce stade.",
             "activer_retrospectif": False,
             "activer_etat_lieux": True,
             "activer_projection": True,
@@ -175,7 +287,14 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "ges_retro_n1_t": 440.0,
             "conso_retro_n3_mwh": 920.0,
             "conso_retro_n1_mwh": 870.0,
-            "bilan_retro_note": "Audit ciblé sur la mise en service et la trajectoire d'exploitation sans historique long.",
+            "est_elec_mwh": 480.0,
+            "est_gaz_mwh": 360.0,
+            "est_carburant_l": 12000.0,
+            "est_achats_ke": 450.0,
+            "fe_elec_kg_mwh": 55.0,
+            "fe_gaz_kg_mwh": 227.0,
+            "fe_carburant_kg_l": 2.7,
+            "fe_achats_kg_ke": 280.0,
             "ges_brut_t0_t": 420.0,
             "energie_t0_mwh": 840.0,
             "prix_energie_eur_mwh": 140.0,
@@ -183,15 +302,11 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "dette_thermique_ke": 680.0,
             "taux_valorisation_dechets_pct": 82.0,
             "sobriete_fonciere_pct": 95.0,
-            "preuves_validees": False,
+            "preuves_validees": True,
             "horizon_ans": 5,
-            "option_mobilite": "Sans objet (site industriel / logistique)",
-            "capex_brut_ke": 750.0,
-            "cofinancements_verts_ke": 340.0,
-            "opex_annuel_var_ke": -48.0,
-            "ges_evites_projet_t": 195.0,
-            "gain_energie_mwh": 310.0,
-            "objectif_reduction_ges_pct": 45.0,
+            "mode_decisions": "Sans décision préalable (audit / objectifs)",
+            "decisions_liste": [],
+            "objectif_reduction_ges_pct": 25.0,
             "compensation_active": False,
             "part_compensee_objectif_pct": 0.0,
             "cout_compensation_eur_t": 40.0,
@@ -200,9 +315,9 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "reg_audit_sme_energie": "Non applicable",
             "reg_decret_bacs": "Partiel",
             "reg_taxonomie_dnsh": "Oui",
-            "reg_cadre_specifique": "Partiel",
+            "reg_cadre_specifique": "Oui",
             "nb_red_flags_manuels": 0,
-            "nb_vigilances_manuelles": 2,
+            "nb_vigilances_manuelles": 0,
             "diagnostic_editable": "",
             "recommandations_editables": "",
             "avis_editable": "",
@@ -249,47 +364,67 @@ def save_vert_to_supabase(client: Any, dossier: Dict[str, Any], bilan: Dict[str,
         return False
 
 
-def render_bandeau_bleu(dossier: Dict[str, Any], bilan: Optional[Dict[str, Any]] = None) -> None:
-    nom = html.escape(str(dossier.get("nom_cible", "Dossier")))
-    profil = html.escape(str(dossier.get("profil_entite", "Collectivité territoriale")))
-    naf = html.escape(str(dossier.get("code_naf", "")))
-    cp = html.escape(str(dossier.get("code_postal", "")))
-
-    badge_droite = ""
-    if bilan is not None:
-        score = float(bilan["score_pondere"])
-        ecart = float(bilan["ecart_seuil"])
-        statut = html.escape(str(bilan["statut"]))
-        badge_droite = (
-            f'<div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); '
-            f'border-radius: 10px; padding: 10px 16px; text-align: right; min-width: 185px;">'
-            f'<div style="font-size: 22px; font-weight: 800; color: #ffffff; line-height: 1.1;">{score:.1f} / 100</div>'
-            f'<div style="font-size: 11.5px; color: #dbeafe; margin-top: 2px;">Écart seuil : <strong>{ecart:+.1f} pt</strong></div>'
-            f'<div style="font-size: 11.5px; font-weight: 700; color: #ffffff; margin-top: 4px;">Avis expert : {statut}</div>'
-            f'</div>'
-        )
-
-    bandeau_html = (
-        f'<div style="background: linear-gradient(120deg, #0f294a 0%, #1d4ed8 58%, #2563eb 100%); '
-        f'color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 16px; '
-        f'box-shadow: 0 6px 18px rgba(15, 41, 74, 0.16); display: flex; justify-content: space-between; '
-        f'align-items: center; gap: 16px; flex-wrap: wrap;">'
-        f'<div style="flex: 1; min-width: 260px;">'
-        f'<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; '
-        f'color: #bfdbfe;">{html.escape(NOM_SOLUTION)} • TRAJECTOIRE, NORMES, OBJECTIFS &amp; COMPENSATION</div>'
-        f'<div style="font-size: 22px; font-weight: 800; margin: 4px 0 4px 0; color: #ffffff;">'
-        f'{nom} <span style="font-size: 14px; font-weight: 500; color: #dbeafe;">({profil})</span></div>'
-        f'<div style="font-size: 12px; font-style: italic; color: #eff6ff; margin-bottom: 6px;">'
-        f'{html.escape(SIGNATURE_SOLUTION)}</div>'
-        f'<div style="font-size: 12px; color: #dbeafe;">'
-        f'NAF : <strong style="color:#ffffff;">{naf}</strong> • '
-        f'CP : <strong style="color:#ffffff;">{cp}</strong> • '
-        f'Seuil positif : <strong style="color:#ffffff;">{SEUIL_POSITIF:.0f}/100</strong></div>'
-        f'</div>'
-        f'{badge_droite}'
-        f'</div>'
+def estimer_ges_activite(dossier: Dict[str, Any]) -> float:
+    ges_kg = (
+        max(0.0, float(dossier.get("est_elec_mwh", 0.0))) * max(0.0, float(dossier.get("fe_elec_kg_mwh", 55.0)))
+        + max(0.0, float(dossier.get("est_gaz_mwh", 0.0))) * max(0.0, float(dossier.get("fe_gaz_kg_mwh", 227.0)))
+        + max(0.0, float(dossier.get("est_carburant_l", 0.0))) * max(0.0, float(dossier.get("fe_carburant_kg_l", 2.7)))
+        + max(0.0, float(dossier.get("est_achats_ke", 0.0))) * max(0.0, float(dossier.get("fe_achats_kg_ke", 280.0)))
     )
-    st.markdown(bandeau_html, unsafe_allow_html=True)
+    return round(ges_kg / 1000.0, 1)
+
+
+def consolider_decisions(dossier: Dict[str, Any]) -> Dict[str, Any]:
+    if str(dossier.get("mode_decisions", "Avec décisions")) != "Avec décisions":
+        return {
+            "nb_decisions": 0,
+            "capex_brut": 0.0,
+            "cofin_verts": 0.0,
+            "capex_net": 0.0,
+            "opex_var_annuel": 0.0,
+            "ges_evites_brut": 0.0,
+            "ges_evites_net": 0.0,
+            "gain_energie_mwh": 0.0,
+        }
+
+    liste = dossier.get("decisions_liste", [])
+    if not isinstance(liste, list):
+        liste = []
+
+    capex_brut = 0.0
+    cofin_verts = 0.0
+    opex_var_annuel = 0.0
+    ges_evites_brut = 0.0
+    ges_evites_net = 0.0
+    gain_energie_mwh = 0.0
+
+    for dec in liste:
+        cb = max(0.0, float(dec.get("capex_brut_ke", 0.0)))
+        cf = min(cb, max(0.0, float(dec.get("cofinancements_verts_ke", 0.0))))
+        ov = float(dec.get("opex_annuel_var_ke", 0.0))
+        geb = float(dec.get("ges_evites_projet_t", 0.0))
+        rebond = min(80.0, max(0.0, float(dec.get("effet_rebond_pct", 10.0))))
+        facteur_real = 1.0 - (rebond / 100.0)
+        gmwh = float(dec.get("gain_energie_mwh", 0.0))
+
+        capex_brut += cb
+        cofin_verts += cf
+        opex_var_annuel += ov
+        ges_evites_brut += geb
+        ges_evites_net += geb * facteur_real
+        gain_energie_mwh += gmwh * facteur_real
+
+    capex_net = round(capex_brut - cofin_verts, 1)
+    return {
+        "nb_decisions": len(liste),
+        "capex_brut": round(capex_brut, 1),
+        "cofin_verts": round(cofin_verts, 1),
+        "capex_net": capex_net,
+        "opex_var_annuel": round(opex_var_annuel, 1),
+        "ges_evites_brut": round(ges_evites_brut, 1),
+        "ges_evites_net": round(ges_evites_net, 1),
+        "gain_energie_mwh": round(gain_energie_mwh, 1),
+    }
 
 
 def calculer_vert(dossier: Dict[str, Any]) -> Dict[str, Any]:
@@ -297,32 +432,26 @@ def calculer_vert(dossier: Dict[str, Any]) -> Dict[str, Any]:
     ges_n1 = max(0.0, float(dossier.get("ges_retro_n1_t", 0.0)))
     var_ges_retro_pct = round(((ges_n1 - ges_n3) / ges_n3) * 100.0, 1) if ges_n3 > 0 else 0.0
 
-    conso_n3 = max(0.0, float(dossier.get("conso_retro_n3_mwh", 0.0)))
-    conso_n1 = max(0.0, float(dossier.get("conso_retro_n1_mwh", 0.0)))
-    var_conso_retro_pct = round(((conso_n1 - conso_n3) / conso_n3) * 100.0, 1) if conso_n3 > 0 else 0.0
-
     ges_t0 = max(0.0, float(dossier.get("ges_brut_t0_t", 0.0)))
     energie_t0 = max(0.0, float(dossier.get("energie_t0_mwh", 0.0)))
     prix_mwh = max(0.0, float(dossier.get("prix_energie_eur_mwh", 130.0)))
     facture_energie_t0_ke = round((energie_t0 * prix_mwh) / 1000.0, 1)
 
     horizon = max(1, int(dossier.get("horizon_ans", 5)))
-    capex_brut = max(0.0, float(dossier.get("capex_brut_ke", 0.0)))
-    cofin_verts = min(capex_brut, max(0.0, float(dossier.get("cofinancements_verts_ke", 0.0))))
-    capex_net_ke = round(capex_brut - cofin_verts, 1)
+    cons = consolider_decisions(dossier)
 
-    ges_evites = max(0.0, float(dossier.get("ges_evites_projet_t", 0.0)))
-    gain_mwh = max(0.0, float(dossier.get("gain_energie_mwh", 0.0)))
-    gain_energie_opex_ke = round((gain_mwh * prix_mwh) / 1000.0, 1)
-    opex_var_ke = float(dossier.get("opex_annuel_var_ke", 0.0))
+    gain_energie_opex_ke = round((cons["gain_energie_mwh"] * prix_mwh) / 1000.0, 1)
+    opex_total_var_ke = round(cons["opex_var_annuel"] - gain_energie_opex_ke, 1)
+    economie_opex_annuelle_ke = round(max(0.0, -opex_total_var_ke), 1)
+    retour_financier_ans = round(cons["capex_net"] / economie_opex_annuelle_ke, 1) if economie_opex_annuelle_ke > 0 and cons["capex_net"] > 0 else 0.0
 
-    ges_cumules_evites = ges_evites * horizon
-    cout_abattement_eur_t = round((capex_net_ke * 1000.0) / ges_cumules_evites, 0) if ges_cumules_evites > 0 else 0.0
+    ges_cumules_evites = cons["ges_evites_net"] * horizon
+    cout_abattement_eur_t = round((cons["capex_net"] * 1000.0) / ges_cumules_evites, 0) if ges_cumules_evites > 0 and cons["capex_net"] > 0 else 0.0
 
     obj_red_pct = float(dossier.get("objectif_reduction_ges_pct", 30.0))
     ges_cible_horizon_t = round(max(0.0, ges_t0 * (1.0 - obj_red_pct / 100.0)), 1)
-    ges_projete_apres_reduction_t = round(max(0.0, ges_t0 - ges_evites), 1)
-    reduction_reelle_pct = round((ges_evites / ges_t0) * 100.0, 1) if ges_t0 > 0 else 0.0
+    ges_projete_apres_reduction_t = round(max(0.0, ges_t0 - cons["ges_evites_net"]), 1)
+    reduction_reelle_pct = round((cons["ges_evites_net"] / ges_t0) * 100.0, 1) if ges_t0 > 0 else 0.0
 
     comp_active = bool(dossier.get("compensation_active", False))
     part_comp_pct = float(dossier.get("part_compensee_objectif_pct", 0.0)) if comp_active else 0.0
@@ -333,18 +462,20 @@ def calculer_vert(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     return {
         "var_ges_retro_pct": var_ges_retro_pct,
-        "var_conso_retro_pct": var_conso_retro_pct,
         "ges_t0": ges_t0,
         "energie_t0": energie_t0,
         "facture_energie_t0_ke": facture_energie_t0_ke,
         "horizon": horizon,
-        "capex_brut": capex_brut,
-        "cofin_verts": cofin_verts,
-        "capex_net_ke": capex_net_ke,
-        "ges_evites": ges_evites,
-        "gain_mwh": gain_mwh,
+        "nb_decisions": cons["nb_decisions"],
+        "capex_brut": cons["capex_brut"],
+        "cofin_verts": cons["cofin_verts"],
+        "capex_net_ke": cons["capex_net"],
+        "ges_evites_brut": cons["ges_evites_brut"],
+        "ges_evites": cons["ges_evites_net"],
+        "gain_mwh": cons["gain_energie_mwh"],
         "gain_energie_opex_ke": gain_energie_opex_ke,
-        "opex_var_ke": opex_var_ke,
+        "opex_total_var_ke": opex_total_var_ke,
+        "retour_financier_ans": retour_financier_ans,
         "cout_abattement_eur_t": cout_abattement_eur_t,
         "obj_red_pct": obj_red_pct,
         "ges_cible_horizon_t": ges_cible_horizon_t,
@@ -375,17 +506,17 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
     for lib, etat in reg_items:
         if etat == "Non":
             statut = "🚩 Non conforme"
-            red_flags_auto.append(f"Non-conformité réglementaire identifiée : {lib}.")
+            red_flags_auto.append(f"Non-conformité réglementaire : {lib}.")
             action = "Plan de mise en conformité immédiat requis."
         elif etat == "Partiel":
             statut = "⚠️ En cours / Partiel"
-            vigilances_auto.append(f"Conformité partielle à finaliser : {lib}.")
-            action = "Sécuriser le calendrier et les pièces justificatives."
+            vigilances_auto.append(f"Conformité partielle : {lib}.")
+            action = "Sécuriser le calendrier et les justificatifs."
         elif etat == "Oui":
             statut = "✅ Conforme / Maîtrisé"
             action = "Maintien de la veille et des preuves."
         else:
-            statut = "ℹ️ Non applicable au périmètre"
+            statut = "ℹ️ Non applicable"
             action = "Vérification périodique des seuils."
         controles_reg.append({
             "Exigence réglementaire / référentiel": lib,
@@ -399,7 +530,7 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     if calc["reduction_reelle_pct"] + 2.0 < calc["obj_red_pct"]:
         vigilances_auto.append(
-            f"Écart entre la réduction réelle projetée ({calc['reduction_reelle_pct']:.1f} %) et l'objectif affiché ({calc['obj_red_pct']:.0f} %)."
+            f"Réduction réelle projetée ({calc['reduction_reelle_pct']:.1f} %) en retrait de l'objectif ({calc['obj_red_pct']:.0f} %)."
         )
 
     if calc["comp_active"]:
@@ -412,17 +543,6 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
         elif calc["part_comp_pct"] > 15.0:
             vigilances_auto.append(f"Part de compensation significative ({calc['part_comp_pct']:.0f} %) : vérifier le budget annuel ({calc['cout_annuel_comp_ke']:.1f} k€/an).")
 
-    if str(dossier.get("profil_entite", "")) == "Collectivité territoriale":
-        opt = str(dossier.get("option_mobilite", ""))
-        if "Métro" in opt:
-            vigilances_auto.append(
-                "Option Métro : CAPEX et empreinte carbone de construction lourds ; vérifier la soutenabilité dette/OPEX et le calendrier de mise en service."
-            )
-        elif "Piste cyclable" in opt:
-            vigilances_auto.append(
-                "Option Piste cyclable : CAPEX et empreinte de construction modérés ; surveiller le report modal effectif et la continuité d'itinéraire."
-            )
-
     preuves_ok = bool(dossier.get("preuves_validees", True))
     nb_rf_total = len(red_flags_auto) + int(dossier.get("nb_red_flags_manuels", 0))
     nb_vig_total = len(vigilances_auto) + int(dossier.get("nb_vigilances_manuelles", 0))
@@ -431,7 +551,7 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
     axe_carbone_pond = max(25.0, min(92.0, 58.0 + calc["reduction_reelle_pct"] * 0.8 - (10.0 if calc["comp_active"] and calc["part_comp_pct"] > 25.0 else 0.0)))
 
     axe_energie_ap = 82.0
-    axe_energie_pond = max(25.0, min(92.0, 62.0 + (12.0 if calc["gain_mwh"] > 0 else -10.0) - (10.0 if float(dossier.get("dette_thermique_ke", 0.0)) > 1500.0 else 0.0)))
+    axe_energie_pond = max(25.0, min(92.0, 62.0 + (12.0 if calc["gain_mwh"] > 0 else 0.0) - (10.0 if float(dossier.get("dette_thermique_ke", 0.0)) > 1500.0 else 0.0)))
 
     axe_ress_ap = 80.0
     axe_ress_pond = max(25.0, min(92.0, 0.5 * float(dossier.get("taux_valorisation_dechets_pct", 50.0)) + 0.35 * float(dossier.get("sobriete_fonciere_pct", 60.0)) + 10.0))
@@ -473,14 +593,14 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
             "detail": "Aucun Red Flag bloquant" if nb_rf_total == 0 else f"{nb_rf_total} Red Flag(s) détecté(s)",
         },
         {
-            "libelle": "Trajectoire de réduction réelle & cofinancements verts structurés",
-            "validee": calc["ges_evites"] > 0 and calc["cofin_verts"] >= 0,
-            "detail": f"GES évités : {calc['ges_evites']:.0f} t/an | Cofinancements : {calc['cofin_verts']:.0f} k€",
+            "libelle": "Cohérence de la trajectoire, des leviers et de la compensation",
+            "validee": (calc["ges_evites"] > 0 or str(dossier.get("mode_decisions", "")) != "Avec décisions") and (not calc["comp_active"] or calc["part_comp_pct"] <= 25.0 or calc["reduction_reelle_pct"] >= 15.0),
+            "detail": f"Mode : {dossier.get('mode_decisions')} | GES évités nets : {calc['ges_evites']:.0f} t/an",
         },
         {
             "libelle": "Pièces justificatives environnementales & réglementaires validées",
             "validee": preuves_ok,
-            "detail": "Socle probant validé" if preuves_ok else "Justificatifs à consolider",
+            "detail": "Socle probant validé" if preuves_ok else "Données indicatives / à consolider",
         },
     ]
 
@@ -535,30 +655,30 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
     )
 
     diag_defaut = (
-        f"- Profil d'entité : {profil} (NAF {dossier.get('code_naf', '')}).\n"
+        f"- Profil : {profil} (NAF {dossier.get('code_naf', '')}) • Mode : {dossier.get('mode_decisions')}.\n"
         f"- Situation à date (T0) : émissions brutes de {calc['ges_t0']:.0f} tCO2e/an et consommation énergétique de {calc['energie_t0']:.0f} MWh/an "
         f"(facture estimée à {calc['facture_energie_t0_ke']:.0f} k€/an) ; dette thermique estimée à {float(dossier.get('dette_thermique_ke', 0.0)):.0f} k€.\n"
-        f"- Projection & Décision ({calc['horizon']} ans) : CAPEX brut de {calc['capex_brut']:.0f} k€, cofinancements verts de {calc['cofin_verts']:.0f} k€ "
-        f"(CAPEX net {calc['capex_net_ke']:.0f} k€), réduction réelle estimée de {calc['ges_evites']:.0f} tCO2e/an ({calc['reduction_reelle_pct']:.1f} % vs objectif {calc['obj_red_pct']:.0f} %) "
-        f"et gain énergétique de {calc['gain_mwh']:.0f} MWh/an ({calc['gain_energie_opex_ke']:.0f} k€/an d'OPEX fluides).\n"
+        f"- Projection ({calc['horizon']} ans, {calc['nb_decisions']} décision(s) active(s)) : CAPEX brut {calc['capex_brut']:.0f} k€, "
+        f"cofinancements verts {calc['cofin_verts']:.0f} k€ (CAPEX net {calc['capex_net_ke']:.0f} k€), "
+        f"GES évités nets {calc['ges_evites']:.0f} tCO2e/an ({calc['reduction_reelle_pct']:.1f} % vs objectif {calc['obj_red_pct']:.0f} %), "
+        f"variation nette OPEX {calc['opex_total_var_ke']:+.1f} k€/an.\n"
         f"- Compensation : {comp_resume}"
     )
 
     recos_defaut = (
-        f"- [Priorité réduction à la source] Sécuriser d'abord les actions de sobriété et d'efficacité énergétique avant toute compensation "
-        f"| À court terme si non suivi : dépendance aux aléas énergétiques ou crédits externes "
-        f"| Pour l'avis expert : condition de crédibilité de la trajectoire.\n"
-        f"- [Mobilisation des leviers verts] Activer {profil_info['leviers_fin']} "
-        f"| À court terme si non suivi : reste à charge CAPEX plus lourd sur le budget/fonds propres "
-        f"| Pour l'avis expert : optimisation de l'équation financière du projet.\n"
-        f"- [Conformité & traçabilité] Mettre à jour le registre des preuves et échéances ({profil_info['cadre_type']}) "
-        f"| À court terme si non suivi : risque de non-conformité ou d'alerte en comité "
+        f"- [Réduction avant compensation] Prioriser la sobriété et l'efficacité énergétique/opérationnelle avant toute compensation "
+        f"| À court terme si non suivi : exposition aux hausses d'énergie/fluides et critiques de crédibilité "
+        f"| Pour l'avis expert : condition de solidité de la trajectoire.\n"
+        f"- [Leviers & cofinancements] Mobiliser {profil_info['leviers_fin']} "
+        f"| À court terme si non suivi : reste à charge CAPEX plus élevé "
+        f"| Pour l'avis expert : amélioration du ratio coût/impact.\n"
+        f"- [Conformité & preuves] Consolider les pièces justificatives et le suivi réglementaire ({profil_info['cadre_type']}) "
+        f"| À court terme si non suivi : risque de non-conformité ou de décote probatoire "
         f"| Pour l'avis expert : suivi périodique recommandé."
     )
 
     diag_retenu = str(dossier.get("diagnostic_editable") or "").strip() or diag_defaut
     recos_retenues = str(dossier.get("recommandations_editables") or "").strip() or recos_defaut
-
     rf_texte = " ; ".join(red_flags_auto) if red_flags_auto else "Aucun Red Flag automatique."
     vig_texte = " ; ".join(vigilances_auto) if vigilances_auto else "Points de vigilance contenus."
 
@@ -568,7 +688,7 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
         f"Orientation d'avis expert : « {statut} » — Note pondérée : {score_pondere:.1f}/100 "
         f"({ecart_seuil:+.1f} pt face au seuil positif de {SEUIL_POSITIF:.0f}/100).\n"
         f"Précision méthodologique : {explication_note}\n\n"
-        f"1. Diagnostic environnemental, trajectoire et objectifs :\n{diag_retenu}\n\n"
+        f"1. Diagnostic environnemental, décisions et trajectoire :\n{diag_retenu}\n\n"
         f"2. Red Flags relevés : {rf_texte}\n"
         f"3. Points de vigilance : {vig_texte}\n\n"
         f"4. Recommandations et conséquences pour l'avis expert :\n{recos_retenues}\n\n"
@@ -710,21 +830,19 @@ def build_excel_vert(dossier: Dict[str, Any], bilan: Dict[str, Any]) -> bytes:
         "Solution": NOM_SOLUTION,
         "Dossier": dossier["nom_cible"],
         "Profil": dossier["profil_entite"],
+        "Mode décisions": dossier.get("mode_decisions", ""),
         "Note pondérée (/100)": bilan["score_pondere"],
         "Seuil positif (/100)": SEUIL_POSITIF,
         "Avis expert": bilan["statut"],
         "GES T0 (tCO2e/an)": calc["ges_t0"],
-        "GES évités (tCO2e/an)": calc["ges_evites"],
-        "CAPEX brut (k€)": calc["capex_brut"],
-        "Cofinancements verts (k€)": calc["cofin_verts"],
+        "GES évités nets (tCO2e/an)": calc["ges_evites"],
         "CAPEX net (k€)": calc["capex_net_ke"],
-        "Gain OPEX énergie (k€/an)": calc["gain_energie_opex_ke"],
-        "Coût abattement (€/tCO2e)": calc["cout_abattement_eur_t"],
+        "Variation nette OPEX (k€/an)": calc["opex_total_var_ke"],
         "Compensation active": "Oui" if calc["comp_active"] else "Non",
         "Tonnes compensées (t/an)": calc["tonnes_compensees_t"],
         "Coût annuel compensation (k€/an)": calc["cout_annuel_comp_ke"],
     }])
-    df_reg = pd.DataFrame(bilan["controles_reg"])
+    df_dec = pd.DataFrame(dossier.get("decisions_liste", [])) if dossier.get("decisions_liste") else pd.DataFrame([{"Décision": "Aucune décision enregistrée"}])
     df_avis = pd.DataFrame([{
         "Diagnostic": bilan["diag_retenu"],
         "Recommandations": bilan["recos_retenues"],
@@ -733,7 +851,7 @@ def build_excel_vert(dossier: Dict[str, Any], bilan: Dict[str, Any]) -> bytes:
 
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
         df_synth.to_excel(writer, sheet_name="Synthese_Vert", index=False)
-        df_reg.to_excel(writer, sheet_name="Conformite_Normes", index=False)
+        df_dec.to_excel(writer, sheet_name="Decisions", index=False)
         df_avis.to_excel(writer, sheet_name="Avis_Expert", index=False)
     output.seek(0)
     return output.getvalue()
@@ -785,9 +903,9 @@ def build_tbi_ru_vert_html(dossier: Dict[str, Any], bilan: Dict[str, Any]) -> st
 <body>
   <div class="header">
     <div>
-      <div class="brand">{html.escape(NOM_SOLUTION)} • TBI-RU TRAJECTOIRE, NORMES, OBJECTIFS &amp; COMPENSATION</div>
+      <div class="brand">{html.escape(NOM_SOLUTION)} • TBI-RU TRAJECTOIRE, DÉCISIONS, NORMES &amp; COMPENSATION</div>
       <h1>{nom} <span style="font-weight:400; color:#dbeafe;">({profil})</span></h1>
-      <div style="color:#dbeafe;">GES évités : <strong>{calc['ges_evites']:.0f} t/an</strong> • CAPEX net : <strong>{calc['capex_net_ke']:.0f} k€</strong> • Gain OPEX énergie : <strong>{calc['gain_energie_opex_ke']:.0f} k€/an</strong> • Résiduel : <strong>{calc['ges_residuel_final_t']:.1f} t/an</strong></div>
+      <div style="color:#dbeafe;">GES évités nets : <strong>{calc['ges_evites']:.0f} t/an</strong> • CAPEX net : <strong>{calc['capex_net_ke']:.0f} k€</strong> • Variation OPEX : <strong>{calc['opex_total_var_ke']:+.1f} k€/an</strong> • Résiduel : <strong>{calc['ges_residuel_final_t']:.1f} t/an</strong></div>
     </div>
     <div class="badge">
       <div class="score-big">{bilan['score_pondere']:.1f} / 100</div>
@@ -804,7 +922,7 @@ def build_tbi_ru_vert_html(dossier: Dict[str, Any], bilan: Dict[str, Any]) -> st
       {radar_svg}
     </div>
     <div class="box">
-      <h2>Conditions cumulatives &amp; Repères</h2>
+      <h2>Conditions cumulatives</h2>
       <ul>{conds_html}</ul>
     </div>
   </div>
@@ -894,7 +1012,14 @@ def render_sidebar() -> str:
                     "ges_retro_n1_t": 1120.0,
                     "conso_retro_n3_mwh": 2400.0,
                     "conso_retro_n1_mwh": 2250.0,
-                    "bilan_retro_note": "",
+                    "est_elec_mwh": 500.0,
+                    "est_gaz_mwh": 500.0,
+                    "est_carburant_l": 15000.0,
+                    "est_achats_ke": 600.0,
+                    "fe_elec_kg_mwh": 55.0,
+                    "fe_gaz_kg_mwh": 227.0,
+                    "fe_carburant_kg_l": 2.7,
+                    "fe_achats_kg_ke": 280.0,
                     "ges_brut_t0_t": 1100.0,
                     "energie_t0_mwh": 2200.0,
                     "prix_energie_eur_mwh": 130.0,
@@ -902,14 +1027,10 @@ def render_sidebar() -> str:
                     "dette_thermique_ke": 500.0,
                     "taux_valorisation_dechets_pct": 60.0,
                     "sobriete_fonciere_pct": 75.0,
-                    "preuves_validees": True,
+                    "preuves_validees": False,
                     "horizon_ans": 5,
-                    "option_mobilite": "Piste cyclable structurante (réseau sécurisé)",
-                    "capex_brut_ke": 800.0,
-                    "cofinancements_verts_ke": 250.0,
-                    "opex_annuel_var_ke": -45.0,
-                    "ges_evites_projet_t": 220.0,
-                    "gain_energie_mwh": 350.0,
+                    "mode_decisions": "Sans décision préalable (audit / objectifs)",
+                    "decisions_liste": [],
                     "objectif_reduction_ges_pct": 30.0,
                     "compensation_active": False,
                     "part_compensee_objectif_pct": 0.0,
@@ -950,10 +1071,10 @@ def render_portefeuille_vert() -> None:
         rows.append({
             "Dossier": d["nom_cible"],
             "Profil": d["profil_entite"],
+            "Mode": d.get("mode_decisions", ""),
             "GES T0 (t/an)": c["ges_t0"],
-            "GES évités (t/an)": c["ges_evites"],
+            "GES évités nets (t/an)": c["ges_evites"],
             "CAPEX net (k€)": c["capex_net_ke"],
-            "Gain OPEX énergie (k€/an)": c["gain_energie_opex_ke"],
             "Red Flags": b["nb_rf_total"],
             "Note pondérée (/100)": b["score_pondere"],
             "Avis expert": b["statut"],
@@ -966,14 +1087,14 @@ def render_audit_vert(dossier: Dict[str, Any]) -> None:
     render_bandeau_bleu(dossier, bilan_init)
 
     t1, t2, t3, t4 = st.tabs([
-        "1. Horizons (Rétro / T0 / Projection)",
-        "2. Décision, Objectifs & Compensation",
+        "1. Horizons & Estimation GES",
+        "2. Décisions, Objectifs & Compensation",
         "3. Normes & Réglementation",
         "4. Synthèse, Radar & Avis Expert",
     ])
 
     with t1:
-        st.subheader("Activation modulaire des 3 horizons temporels (ensemble ou séparément)")
+        st.subheader("Horizons temporels (ensemble ou séparément) & estimation GES depuis les données d'activité")
         p_col1, p_col2, p_col3 = st.columns([1.4, 0.8, 0.8])
         with p_col1:
             profils = list(PROFILS_ENTITE.keys())
@@ -982,23 +1103,19 @@ def render_audit_vert(dossier: Dict[str, Any]) -> None:
         with p_col2:
             dossier["code_naf"] = st.text_input("Code NAF / Type", value=str(dossier["code_naf"]), key=f"vnaf_{dossier['id']}")
         with p_col3:
-            dossier["preuves_validees"] = st.checkbox("Preuves / audits validés", value=bool(dossier["preuves_validees"]), key=f"vprv_{dossier['id']}")
-
-        dossier["contexte_projet"] = st.text_area("Contexte et périmètre de la mission / décision", value=str(dossier.get("contexte_projet", "")), height=68, key=f"vctx_{dossier['id']}")
+            dossier["preuves_validees"] = st.checkbox("Preuves / bilans validés", value=bool(dossier["preuves_validees"]), key=f"vprv_{dossier['id']}")
 
         m_col1, m_col2, m_col3 = st.columns(3)
         with m_col1:
             dossier["activer_retrospectif"] = st.checkbox("1. Rétrospectif (N-3 → N-1)", value=bool(dossier["activer_retrospectif"]), key=f"act_r_{dossier['id']}")
             if dossier["activer_retrospectif"]:
-                dossier["ges_retro_n3_t"] = st.number_input("GES historiques N-3 (tCO2e/an)", min_value=0.0, value=float(dossier["ges_retro_n3_t"]), step=50.0, key=f"gn3_{dossier['id']}")
-                dossier["ges_retro_n1_t"] = st.number_input("GES historiques N-1 (tCO2e/an)", min_value=0.0, value=float(dossier["ges_retro_n1_t"]), step=50.0, key=f"gn1_{dossier['id']}")
-                dossier["conso_retro_n3_mwh"] = st.number_input("Énergie N-3 (MWh/an)", min_value=0.0, value=float(dossier["conso_retro_n3_mwh"]), step=100.0, key=f"cn3_{dossier['id']}")
-                dossier["conso_retro_n1_mwh"] = st.number_input("Énergie N-1 (MWh/an)", min_value=0.0, value=float(dossier["conso_retro_n1_mwh"]), step=100.0, key=f"cn1_{dossier['id']}")
+                dossier["ges_retro_n3_t"] = st.number_input("GES historiques N-3 (tCO2e/an)", min_value=0.0, value=float(dossier["ges_retro_n3_t"]), step=20.0, key=f"gn3_{dossier['id']}")
+                dossier["ges_retro_n1_t"] = st.number_input("GES historiques N-1 (tCO2e/an)", min_value=0.0, value=float(dossier["ges_retro_n1_t"]), step=20.0, key=f"gn1_{dossier['id']}")
         with m_col2:
             dossier["activer_etat_lieux"] = st.checkbox("2. État des lieux à date (T0)", value=bool(dossier["activer_etat_lieux"]), key=f"act_e_{dossier['id']}")
             if dossier["activer_etat_lieux"]:
-                dossier["ges_brut_t0_t"] = st.number_input("GES bruts à date T0 (tCO2e/an)", min_value=0.0, value=float(dossier["ges_brut_t0_t"]), step=50.0, key=f"gt0_{dossier['id']}")
-                dossier["energie_t0_mwh"] = st.number_input("Consommation énergie T0 (MWh/an)", min_value=0.0, value=float(dossier["energie_t0_mwh"]), step=100.0, key=f"et0_{dossier['id']}")
+                dossier["ges_brut_t0_t"] = st.number_input("GES bruts retenus à date T0 (tCO2e/an)", min_value=0.0, value=float(dossier["ges_brut_t0_t"]), step=20.0, key=f"gt0_{dossier['id']}")
+                dossier["energie_t0_mwh"] = st.number_input("Consommation énergie T0 (MWh/an)", min_value=0.0, value=float(dossier["energie_t0_mwh"]), step=50.0, key=f"et0_{dossier['id']}")
                 dossier["prix_energie_eur_mwh"] = st.number_input("Coût moyen énergie (€/MWh)", min_value=0.0, value=float(dossier["prix_energie_eur_mwh"]), step=5.0, key=f"pe_{dossier['id']}")
                 dossier["dette_thermique_ke"] = st.number_input("Dette thermique / bâti à rénover (k€)", min_value=0.0, value=float(dossier["dette_thermique_ke"]), step=50.0, key=f"dt_{dossier['id']}")
         with m_col3:
@@ -1009,47 +1126,112 @@ def render_audit_vert(dossier: Dict[str, Any]) -> None:
                 dossier["taux_valorisation_dechets_pct"] = st.slider("Valorisation déchets / circularité (%)", 0.0, 100.0, float(dossier["taux_valorisation_dechets_pct"]), 1.0, key=f"dec_{dossier['id']}")
                 dossier["sobriete_fonciere_pct"] = st.slider("Sobriété foncière / réemploi bâti (%)", 0.0, 100.0, float(dossier["sobriete_fonciere_pct"]), 1.0, key=f"sob_{dossier['id']}")
 
-        calc_t1 = calculer_vert(dossier)
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Évolution GES rétro", f"{calc_t1['var_ges_retro_pct']:+.1f} %")
-        k2.metric("Facture énergie T0", f"{calc_t1['facture_energie_t0_ke']:.0f} k€/an")
-        k3.metric("GES à date T0", f"{calc_t1['ges_t0']:.0f} t/an")
-        k4.metric("Horizon projeté", f"{calc_t1['horizon']} ans")
+        with st.expander("🧮 Pas de bilan GES ? Estimer à partir des factures / données d'activité", expanded=not bool(dossier["preuves_validees"])):
+            st.caption("Renseignez les données disponibles (factures électricité/gaz, litres de carburant, achats) avec des facteurs indicatifs modifiables.")
+            e1, e2, e3, e4 = st.columns(4)
+            with e1:
+                dossier["est_elec_mwh"] = st.number_input("Électricité (MWh/an)", min_value=0.0, value=float(dossier.get("est_elec_mwh", 0.0)), step=25.0, key=f"emwh_{dossier['id']}")
+                dossier["fe_elec_kg_mwh"] = st.number_input("Facteur élec (kgCO2e/MWh)", min_value=0.0, value=float(dossier.get("fe_elec_kg_mwh", 55.0)), step=5.0, key=f"femwh_{dossier['id']}")
+            with e2:
+                dossier["est_gaz_mwh"] = st.number_input("Gaz / fioul / chaleur (MWh/an)", min_value=0.0, value=float(dossier.get("est_gaz_mwh", 0.0)), step=25.0, key=f"gmwh_est_{dossier['id']}")
+                dossier["fe_gaz_kg_mwh"] = st.number_input("Facteur gaz/chaleur (kgCO2e/MWh)", min_value=0.0, value=float(dossier.get("fe_gaz_kg_mwh", 227.0)), step=5.0, key=f"fgmwh_{dossier['id']}")
+            with e3:
+                dossier["est_carburant_l"] = st.number_input("Carburants véhicules (litres/an)", min_value=0.0, value=float(dossier.get("est_carburant_l", 0.0)), step=500.0, key=f"carb_{dossier['id']}")
+                dossier["fe_carburant_kg_l"] = st.number_input("Facteur carburant (kgCO2e/L)", min_value=0.0, value=float(dossier.get("fe_carburant_kg_l", 2.7)), step=0.1, format="%.2f", key=f"fcarb_{dossier['id']}")
+            with e4:
+                dossier["est_achats_ke"] = st.number_input("Achats / matières / prestations (k€/an)", min_value=0.0, value=float(dossier.get("est_achats_ke", 0.0)), step=50.0, key=f"ach_est_{dossier['id']}")
+                dossier["fe_achats_kg_ke"] = st.number_input("Facteur achats indicatif (kgCO2e/k€)", min_value=0.0, value=float(dossier.get("fe_achats_kg_ke", 280.0)), step=20.0, key=f"fach_{dossier['id']}")
+
+            ges_est = estimer_ges_activite(dossier)
+            energie_est = round(float(dossier["est_elec_mwh"]) + float(dossier["est_gaz_mwh"]), 1)
+            st.write(f"**Estimation issue des données d'activité :** **{ges_est:.1f} tCO2e/an** (et **{energie_est:.0f} MWh/an** d'énergie).")
+            if st.button("Injecter cette estimation dans l'état des lieux T0", key=f"inj_ges_{dossier['id']}"):
+                dossier["ges_brut_t0_t"] = ges_est
+                if energie_est > 0:
+                    dossier["energie_t0_mwh"] = energie_est
+                st.rerun()
 
     with t2:
-        st.subheader("Variables de décision, objectifs cibles & logique de compensation")
-        if dossier["profil_entite"] == "Collectivité territoriale":
-            opts_mob = ["Piste cyclable structurante (réseau sécurisé)", "Ligne / extension de métro (transport lourd)", "Mix vélo + transport collectif"]
-            idx_m = opts_mob.index(dossier.get("option_mobilite", opts_mob[0])) if dossier.get("option_mobilite") in opts_mob else 0
-            dossier["option_mobilite"] = st.selectbox("Simulation mobilité territoriale (Métro vs Piste cyclable)", options=opts_mob, index=idx_m, key=f"mob_{dossier['id']}")
-            if "Métro" in dossier["option_mobilite"]:
-                st.warning("**Lecture Métro :** CAPEX et empreinte carbone de génie civil lourds au départ, mais forte capacité voyageurs en exploitation et transformation structurante de la mobilité.")
-            elif "Piste cyclable" in dossier["option_mobilite"]:
-                st.info("**Lecture Piste cyclable :** CAPEX et empreinte de construction nettement plus faibles, mise en œuvre plus rapide ; impact carbone conditionné au report modal réel et à la continuité d'itinéraire.")
+        st.subheader("Mode d'analyse, décisions (catalogue ou saisie libre), objectifs & compensation")
+        modes = ["Avec décisions", "Sans décision préalable (audit / objectifs)"]
+        idx_mode = modes.index(dossier.get("mode_decisions", modes[0])) if dossier.get("mode_decisions") in modes else 0
+        dossier["mode_decisions"] = st.radio("Approche retenue", options=modes, index=idx_mode, horizontal=True, key=f"md_{dossier['id']}")
 
-        d_col1, d_col2 = st.columns(2)
-        with d_col1:
-            st.markdown("**Variables de décision & d'investissement**")
-            dossier["capex_brut_ke"] = st.number_input("CAPEX brut du projet / plan (k€)", min_value=0.0, value=float(dossier["capex_brut_ke"]), step=100.0, key=f"cbr_{dossier['id']}")
-            dossier["cofinancements_verts_ke"] = st.number_input("Cofinancements verts (Fonds Vert, ADEME, CEE, CDC) (k€)", min_value=0.0, value=float(dossier["cofinancements_verts_ke"]), step=50.0, key=f"cof_{dossier['id']}")
-            dossier["opex_annuel_var_ke"] = st.number_input("Variation nette d'OPEX hors énergie (k€/an, négatif = économie)", value=float(dossier["opex_annuel_var_ke"]), step=10.0, key=f"opxv_{dossier['id']}")
-            dossier["ges_evites_projet_t"] = st.number_input("GES évités / réduits par l'action (tCO2e/an)", min_value=0.0, value=float(dossier["ges_evites_projet_t"]), step=20.0, key=f"gev_{dossier['id']}")
-            dossier["gain_energie_mwh"] = st.number_input("Économies d'énergie liées au projet (MWh/an)", min_value=0.0, value=float(dossier["gain_energie_mwh"]), step=50.0, key=f"gmwh_{dossier['id']}")
-        with d_col2:
-            st.markdown("**Objectifs & Compensation encadrée (après réduction)**")
+        if dossier["mode_decisions"] == "Avec décisions":
+            st.markdown("#### Ajouter une décision (type ou saisie libre avec vos propres chiffres)")
+            types_list = list(DECISIONS_TYPES.keys())
+            sel_type = st.selectbox("Choisir un type de décision ou « Saisie libre »", options=types_list, key=f"sel_dt_{dossier['id']}")
+            preset = DECISIONS_TYPES[sel_type]
+            st.caption(f"**Point de vigilance type :** {preset['vigilance']}")
+
+            with st.form(f"add_dec_form_{dossier['id']}"):
+                d_nom = st.text_input("Intitulé de la décision", value=sel_type.split(" (")[0])
+                c1, c2, c3 = st.columns(3)
+                with c1:
+                    d_capex = st.number_input("CAPEX brut / coût immédiat (k€)", min_value=0.0, value=float(preset["capex_brut_ke"]), step=10.0)
+                    d_cofin = st.number_input("Aides / subventions / CEE (k€)", min_value=0.0, value=float(preset["cofinancements_verts_ke"]), step=10.0)
+                with c2:
+                    d_opex = st.number_input("Variation OPEX hors énergie (k€/an, '-' = gain)", value=float(preset["opex_annuel_var_ke"]), step=5.0)
+                    d_rebond = st.slider("Effet rebond / prudence (%)", 0.0, 60.0, float(preset["effet_rebond_pct"]), 5.0)
+                with c3:
+                    d_ges = st.number_input("GES évités / réduits (tCO2e/an)", min_value=0.0, value=float(preset["ges_evites_projet_t"]), step=5.0)
+                    d_mwh = st.number_input("Gain d'énergie (MWh/an)", min_value=0.0, value=float(preset["gain_energie_mwh"]), step=10.0)
+                d_note = st.text_input("Hypothèse ou commentaire libre", value=preset["vigilance"])
+                if st.form_submit_button("Ajouter cette décision au dossier"):
+                    if not isinstance(dossier.get("decisions_liste"), list):
+                        dossier["decisions_liste"] = []
+                    dossier["decisions_liste"].append({
+                        "nom": d_nom.strip() or sel_type,
+                        "type_decision": sel_type,
+                        "capex_brut_ke": d_capex,
+                        "cofinancements_verts_ke": d_cofin,
+                        "opex_annuel_var_ke": d_opex,
+                        "ges_evites_projet_t": d_ges,
+                        "gain_energie_mwh": d_mwh,
+                        "effet_rebond_pct": d_rebond,
+                        "note": d_note.strip(),
+                    })
+                    st.rerun()
+
+            liste_dec = dossier.get("decisions_liste", [])
+            if liste_dec:
+                st.markdown("#### Décisions actives dans le dossier")
+                df_d = pd.DataFrame([{
+                    "Décision": x.get("nom", ""),
+                    "CAPEX brut (k€)": x.get("capex_brut_ke", 0.0),
+                    "Aides/CEE (k€)": x.get("cofinancements_verts_ke", 0.0),
+                    "Var. OPEX (k€/an)": x.get("opex_annuel_var_ke", 0.0),
+                    "GES évités bruts (t/an)": x.get("ges_evites_projet_t", 0.0),
+                    "Effet rebond (%)": x.get("effet_rebond_pct", 0.0),
+                    "Gain énergie (MWh/an)": x.get("gain_energie_mwh", 0.0),
+                } for x in liste_dec])
+                st.dataframe(df_d, use_container_width=True, hide_index=True)
+                if st.button("Effacer la dernière décision", key=f"del_last_dec_{dossier['id']}"):
+                    dossier["decisions_liste"].pop()
+                    st.rerun()
+            else:
+                st.info("Aucune décision ajoutée pour l'instant : vous pouvez en ajouter ci-dessus ou passer en mode « Sans décision préalable ».")
+        else:
+            st.info("Mode sans décision préalable : vous pilotez la trajectoire à partir de vos objectifs globaux, de la dette thermique, de la conformité et de la compensation éventuelle.")
+
+        st.divider()
+        st.markdown("#### Objectif de réduction & Compensation encadrée (sur le résiduel)")
+        o1, o2 = st.columns(2)
+        with o1:
             dossier["objectif_reduction_ges_pct"] = st.slider("Objectif de réduction des émissions (%)", 0.0, 90.0, float(dossier["objectif_reduction_ges_pct"]), 1.0, key=f"objg_{dossier['id']}")
-            dossier["compensation_active"] = st.checkbox("Activer le volet de compensation sur le résiduel", value=bool(dossier["compensation_active"]), key=f"compa_{dossier['id']}")
+            dossier["compensation_active"] = st.checkbox("Activer la logique de compensation sur le résiduel", value=bool(dossier["compensation_active"]), key=f"compa_{dossier['id']}")
+        with o2:
             if dossier["compensation_active"]:
                 dossier["part_compensee_objectif_pct"] = st.slider("Part des émissions restantes compensée (%)", 0.0, 100.0, float(dossier["part_compensee_objectif_pct"]), 1.0, key=f"pcomp_{dossier['id']}")
                 dossier["cout_compensation_eur_t"] = st.number_input("Coût unitaire de compensation (€ / tCO2e)", min_value=0.0, value=float(dossier["cout_compensation_eur_t"]), step=5.0, key=f"ccomp_{dossier['id']}")
                 dossier["qualite_compensation_ok"] = st.checkbox("Critères de qualité, additionnalité & traçabilité vérifiés", value=bool(dossier["qualite_compensation_ok"]), key=f"qcomp_{dossier['id']}")
 
         calc_t2 = calculer_vert(dossier)
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("CAPEX net", f"{calc_t2['capex_net_ke']:.0f} k€", f"Cofin. {calc_t2['cofin_verts']:.0f} k€")
-        c2.metric("Gain OPEX énergie", f"{calc_t2['gain_energie_opex_ke']:.0f} k€/an")
-        c3.metric("Coût abattement", f"{calc_t2['cout_abattement_eur_t']:.0f} €/tCO2e")
-        c4.metric("Coût annuel comp.", f"{calc_t2['cout_annuel_comp_ke']:.1f} k€/an", f"Résiduel {calc_t2['ges_residuel_final_t']:.1f} t/an")
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("CAPEX net cumulé", f"{calc_t2['capex_net_ke']:.0f} k€")
+        m2.metric("GES évités nets", f"{calc_t2['ges_evites']:.0f} t/an", f"{calc_t2['reduction_reelle_pct']:.1f} % vs T0")
+        m3.metric("Var. nette OPEX", f"{calc_t2['opex_total_var_ke']:+.1f} k€/an")
+        m4.metric("Coût comp. / Résiduel", f"{calc_t2['cout_annuel_comp_ke']:.1f} k€/an", f"{calc_t2['ges_residuel_final_t']:.1f} t/an")
 
     with t3:
         st.subheader("Vérification des normes & obligations réglementaires")
