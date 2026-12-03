@@ -23,6 +23,7 @@ MENTION_IDENTITE = (
 )
 SEUIL_POSITIF = 65.0
 RYTHME_SNBC_ANNUEL_PCT = 4.2
+LIBELLE_SOBRIETE_0_CAPEX = "Plan de sobriété & écogestes organisationnels (0 € CAPEX)"
 
 SOURCES_OBJECTIF = [
     "Plan de transition / feuille de route interne",
@@ -85,9 +86,14 @@ LEXIQUE_PEDAGOGIQUE: List[Tuple[str, str, str]] = [
         "À retenir : la notation mesure la performance face au rythme normatif officiel de -4,2 %/an, indépendamment de la cible interne fixée par l'entité.",
     ),
     (
+        "Sobriété organisationnelle (0 € CAPEX)",
+        "Ensemble des mesures structurelles d'usage et d'organisation (consignes thermiques, coupure des veilles, éco-conduite, allongement de durée de vie) réduisant les flux sans investissement matériel.",
+        "À retenir : abaisser le chauffage de 1 °C permet environ 7 % d'économie d'énergie ; ces gains améliorent immédiatement l'exploitation sans endettement.",
+    ),
+    (
         "ACT® (ADEME)",
-        "Méthodologie de l'ADEME (« Assessing Low Carbon Transition ») évaluant la cohérence entre les engagements climatiques d'une organisation et ses investissements réels.",
-        "À retenir : la démarche vérifie que les budgets engagés génèrent physiquement les réductions d'émissions annoncées.",
+        "Méthodologie de l'ADEME (« Assessing Low Carbon Transition ») évaluant la cohérence entre les engagements climatiques d'une organisation et ses actions réelles.",
+        "À retenir : la démarche vérifie que les décisions opérationnelles et budgétaires génèrent physiquement les réductions d'émissions annoncées.",
     ),
     (
         "CAPEX brut, CAPEX net & OPEX",
@@ -101,8 +107,8 @@ LEXIQUE_PEDAGOGIQUE: List[Tuple[str, str, str]] = [
     ),
     (
         "Effet rebond (Abattement de prudence)",
-        "Écart fréquemment observé entre le gain théorique d'un équipement et le gain réel après évolution des usages (ex. hausse de la consigne de chauffage après isolation).",
-        "À retenir : un abattement prudentiel de 8 à 20 % est appliqué aux gains théoriques afin de sécuriser les projections.",
+        "Écart fréquemment observé entre le gain théorique d'une mesure et le gain réel après évolution des usages ou relâchement des pratiques.",
+        "À retenir : un abattement prudentiel de 8 à 25 % est appliqué aux gains théoriques afin de sécuriser les projections.",
     ),
     (
         "Décret Tertiaire (OPERAT) & BACS",
@@ -174,6 +180,7 @@ PROFILS_ENTITE: Dict[str, Dict[str, Any]] = {
 
 DECISIONS_PAR_PROFIL: Dict[str, List[str]] = {
     "Entreprise (PME / ETI)": [
+        LIBELLE_SOBRIETE_0_CAPEX,
         "Bâti, ouvertures & isolation (paramétrique m²)",
         "Parc de véhicules & flotte (paramétrique flotte)",
         "Télétravail & organisation (paramétrique salariés)",
@@ -182,6 +189,7 @@ DECISIONS_PAR_PROFIL: Dict[str, List[str]] = {
         "Autre décision (saisie libre)",
     ],
     "Collectivité territoriale": [
+        LIBELLE_SOBRIETE_0_CAPEX,
         "Rénovation énergétique patrimoine public / écoles (paramétrique m²)",
         "Éclairage public LED & pilotage énergie (paramétrique MWh)",
         "Mobilité douce / pistes cyclables / transports (forfait ajustable)",
@@ -191,6 +199,7 @@ DECISIONS_PAR_PROFIL: Dict[str, List[str]] = {
         "Autre décision (saisie libre)",
     ],
     "Structure ESS / Association": [
+        LIBELLE_SOBRIETE_0_CAPEX,
         "Sobriété & rénovation des locaux / tiers-lieu (paramétrique m²)",
         "Mobilité salariés, bénévoles & livraisons (paramétrique flotte)",
         "Télétravail & mutualisation des espaces (paramétrique salariés)",
@@ -1028,7 +1037,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         )
     if red_reelle_pct + 5.0 < obj_declare_pct:
         vigilances.append(
-            f"Écart d'exécution (risque de greenwashing) : les décisions financées (-{red_reelle_pct:.1f} %) ne couvrent pas l'objectif affiché (-{obj_declare_pct:.0f} %)."
+            f"Écart d'exécution (risque de greenwashing) : les décisions retenues (-{red_reelle_pct:.1f} %) ne couvrent pas l'objectif affiché (-{obj_declare_pct:.0f} %)."
         )
 
     if comp_active:
@@ -1064,7 +1073,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     axe_normes_proj = min(95.0, axe_normes_t0 + (5.0 if len(liste_dec) > 0 and nb_non == 0 else 0.0))
 
     axe_ress_t0 = max(25.0, min(92.0, 0.50 * s_float(dossier.get("taux_valorisation_dechets_pct"), 50.0) + 0.40 * s_float(dossier.get("sobriete_fonciere_pct"), 60.0) + 5.0))
-    bonus_ress = 7.0 if any(k in str(x.get("type_decision", "")).lower() for x in liste_dec for k in ("circulaire", "réemploi", "foncier", "achats")) else 0.0
+    bonus_ress = 7.0 if any(k in str(x.get("type_decision", "")).lower() for x in liste_dec for k in ("circulaire", "réemploi", "foncier", "achats", "sobriété")) else 0.0
     axe_ress_proj = min(95.0, axe_ress_t0 + bonus_ress)
 
     axe_preuves_t0 = 85.0 if preuves_ok else 45.0
@@ -1149,7 +1158,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         })
 
     solde_cum = 0.0
-    annee_equilibre: Optional[str] = None
+    annee_equilibre: Optional[str] = "Immédiat (0 € CAPEX)" if (capex_net == 0 and flux_exploit_annuel_ke > 0) else None
     for y in range(1, horizon + 1):
         per_lbl = f"T+{y}"
         frac = min(1.0, y / float(ramp_init)) if len(liste_dec) > 0 else 0.0
@@ -1246,8 +1255,8 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     recos_defaut = (
         f"- [Plancher réglementaire] Régulariser en priorité les obligations applicables au gabarit '{taille_lbl}' : {p_info['cadre_type']}.\n"
-        f"- [Alignement SNBC & Étalon] Tendre vers le référentiel '{sous_etalon_nom}' en réduisant à la source avant toute compensation.\n"
-        f"- [Soutenabilité & aides publiques] Mobiliser {p_info['leviers_fin']} pour alléger l'annuité d'emprunt."
+        f"- [Alignement SNBC & Étalon] Tendre vers le référentiel '{sous_etalon_nom}' en combinant sobriété d'usage (0 € CAPEX) et réduction à la source avant toute compensation.\n"
+        f"- [Soutenabilité & aides publiques] Mobiliser {p_info['leviers_fin']} lorsque des investissements matériels complètent l'effort de sobriété."
     )
 
     diag_ret = str(dossier.get("diagnostic_editable") or "").strip() or diag_defaut
@@ -1273,7 +1282,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     synthese_retenir = (
         f"• SITUATION INITIALE (T0) : « {dossier['nom_cible']} » présente une empreinte de {ges_t0:.0f} tCO2e/an et une facture énergétique d'environ {facture_t0_ke:.0f} k€/an ({source_donnees}).\n"
         f"• TRAJECTOIRE & CRÉDIBILITÉ : Objectif affiché de -{obj_declare_pct:.0f} % ({source_obj}). Les {len(liste_dec)} action(s) modélisées génèrent une baisse nette de {ges_evites:.1f} tCO2e/an, soit -{red_reelle_pct:.1f} % (-{rythme_reel_annuel_pct:.2f} %/an face au repère normatif SNBC de -4,2 %/an).\n"
-        f"• ÉQUILIBRE FINANCIER : Investissement net après aides de {capex_net:.0f} k€ (annuité d'emprunt de {annuite_ke:.1f} k€/an rapportée à {flux_exploit_annuel_ke:+.1f} k€/an d'économies d'exploitation, soit un solde annuel de {solde_annuel_emprunt_ke:+.1f} k€/an sur la durée du prêt).\n"
+        f"• ÉQUILIBRE FINANCIER : Investissement net après aides de {capex_net:.0f} k€ (annuité d'emprunt de {annuite_ke:.1f} k€/an rapportée à {flux_exploit_annuel_ke:+.1f} k€/an d'économies d'exploitation, soit un solde annuel de {solde_annuel_emprunt_ke:+.1f} k€/an).\n"
         f"• CONCLUSION D'AUDIT : Note normative calibrée de {score_pondere:.1f}/100 — Orientation « {statut} » ({len(red_flags)} point(s) bloquant(s), {len(vigilances)} point(s) de vigilance)."
     )
 
@@ -1521,6 +1530,7 @@ with st.sidebar.expander("Créer un nouveau dossier"):
 with st.sidebar.expander("Lexique réglementaire & technique"):
     st.markdown(
         "- **SNBC (-4,2 %/an)** : rythme national de baisse GES aligné sur les Accords de Paris.\n"
+        "- **Sobriété (0 € CAPEX)** : consignes thermiques (-1 °C ≈ -7 % conso), extinction, éco-conduite.\n"
         "- **OPERAT (Décret Tertiaire)** : -40 % d'énergie d'ici 2030 pour les bâtiments >= 1 000 m².\n"
         "- **Audit énergie** : obligatoire dès **2 750 MWh/an** consommés.\n"
         "- **BACS (GTB)** : pilotage CVC automatisé (> 290 kW actif ; > 70 kW en 2030).\n"
@@ -1547,7 +1557,7 @@ if vue_active == "Référentiel méthodologique & Lexique":
     st.markdown(
         "L'évaluation dépasse les seules intentions déclaratives en croisant trois niveaux de contrôle indépendants :\n"
         "1. **Conformité réglementaire (Plancher légal)** : vérification des obligations opposables selon la taille et l'énergie consommée (plafonnement automatique à **59/100** en cas de non-conformité bloquante).\n"
-        "2. **Alignement climatique normatif (SNBC -4,2 %/an)** : mesure de l'impact physique des décisions d'investissement face à la trajectoire nationale bas-carbone.\n"
+        "2. **Alignement climatique normatif (SNBC -4,2 %/an)** : mesure de l'impact physique des actions (sobriété à 0 € CAPEX et/ou investissements) face à la trajectoire nationale bas-carbone.\n"
         "3. **Soutenabilité économique & budgétaire** : mise en regard des annuités d'emprunt et du CAPEX net avec les économies d'exploitation générées."
     )
 
@@ -1831,14 +1841,14 @@ else:
                 st.rerun()
 
     # -------------------------------------------------------------------------
-    # ONGLET 2 : DÉCISIONS CONCRÈTES, AMBITION & COMPENSATION
+    # ONGLET 2 : DÉCISIONS CONCRÈTES (DONT SOBRIÉTÉ 0 € CAPEX), AMBITION & COMPENSATION
     # -------------------------------------------------------------------------
     with t2:
         ev_live = evaluer_dossier(d)
-        with st.expander("Note méthodologique — Articulation entre plan d'actions et cible affichée", expanded=False):
+        with st.expander("Note méthodologique — Articulation entre sobriété, investissements et cible affichée", expanded=False):
             st.markdown(
-                "- **À retenir sur le calcul du projeté :** la trajectoire projetée résulte exclusivement des actions chiffrées ci-dessous (après abattement d'effet rebond), et non de l'objectif déclaratif.\n"
-                "- **À retenir sur le test de cohérence :** l'écart entre l'objectif annoncé par la gouvernance et l'impact réel des actions permet d'identifier un éventuel sous-dimensionnement du plan d'investissement.\n"
+                "- **À retenir sur les efforts sans investissement :** le module *Plan de sobriété & écogestes organisationnels (0 € CAPEX)* permet de valoriser pleinement les structures qui agissent fortement sur les usages (chauffage, extinction, éco-conduite, sobriété achats) sans budget de travaux.\n"
+                "- **À retenir sur le test de cohérence :** l'écart entre l'objectif annoncé par la gouvernance et l'impact cumulé des actions (sobriété + investissements) permet d'identifier un éventuel sous-dimensionnement.\n"
                 "- **À retenir sur la compensation :** la contribution carbone résiduelle ne se substitue pas à la réduction à la source ; un recours disproportionné déclenche une alerte bloquante."
             )
 
@@ -1856,7 +1866,56 @@ else:
 
         p_nom, p_capex, p_cofin, p_opex, p_ges, p_mwh, p_rebond, p_note = "", 0.0, 0.0, 0.0, 0.0, 0.0, 10.0, ""
 
-        if "paramétrique m²" in sel_fam:
+        if sel_fam == LIBELLE_SOBRIETE_0_CAPEX:
+            st.info(
+                "**Module Sobriété organisationnelle (0 € CAPEX) :** calibre les gains obtenus par la discipline d'exploitation "
+                "(repères ADEME : -1 °C de consigne thermique ≈ -7 % de chauffage ; extinction hors occupation ; éco-conduite ; sobriété achats)."
+            )
+            sb1, sb2 = st.columns(2)
+            with sb1:
+                deg_chauf = st.slider("Abaissement des consignes de chauffage (°C)", 0.0, 3.0, 1.5, 0.5, key=f"t2_sb_deg_{d['id']}")
+                part_therm_pct = st.slider("Part du chauffage dans votre énergie totale (%)", 10, 90, 55, 5, key=f"t2_sb_pth_{d['id']}")
+                vect_sob = st.selectbox("Énergie principale du chauffage", ["Gaz naturel / Fioul", "Mixte (Gaz + Électricité)", "Électricité / Réseau"], key=f"t2_sb_vec_{d['id']}")
+            with sb2:
+                ext_elec_pct = st.slider("Gain extinction nocturne / week-end / veilles (% sur reste énergie)", 0, 15, 7, 1, key=f"t2_sb_ext_{d['id']}")
+                ecocond_pct = st.slider("Éco-conduite, limitation vitesse & sobriété déplacements (%)", 0, 15, 8, 1, key=f"t2_sb_eco_{d['id']}")
+                sob_ach_pct = st.slider("Sobriété achats, mutualisation & allongement durée de vie (%)", 0, 15, 5, 1, key=f"t2_sb_ach_{d['id']}")
+
+            en_base = max(0.0, float(d["energie_t0_mwh"]))
+            ges_base = max(0.0, float(d["ges_brut_t0_t"]))
+
+            # Gains énergétiques (chauffage : ~7 % par °C sur la part thermique + extinction sur le reste électrique)
+            mwh_chauf_evites = en_base * (part_therm_pct / 100.0) * (deg_chauf * 0.07)
+            mwh_elec_evites = en_base * (1.0 - part_therm_pct / 100.0) * (ext_elec_pct / 100.0)
+            p_mwh = round(mwh_chauf_evites + mwh_elec_evites, 1)
+
+            fe_th = 245.0 if "Gaz naturel" in vect_sob else (150.0 if "Mixte" in vect_sob else 55.0)
+            ges_en_evites = (mwh_chauf_evites * fe_th + mwh_elec_evites * 55.0) / 1000.0
+
+            # Gains mobilité & achats estimés sur les données disponibles (ou part résiduelle du bilan GES T0)
+            ges_mob_ref = (float(d.get("est_carburant_l", 0.0)) * float(d.get("fe_carburant_kg_l", 2.7))) / 1000.0
+            if d.get("methode_saisie") != METHODES_SAISIE[2] or ges_mob_ref <= 0:
+                ges_mob_ref = ges_base * 0.25
+            ges_mob_evites = ges_mob_ref * (ecocond_pct / 100.0)
+
+            ach_base_ke = float(d.get("est_achats_ke", 0.0)) if d.get("methode_saisie") == METHODES_SAISIE[2] else max(50.0, ges_base * 0.6)
+            ges_ach_ref = (ach_base_ke * float(d.get("fe_achats_kg_ke", 280.0))) / 1000.0
+            if d.get("methode_saisie") != METHODES_SAISIE[2]:
+                ges_ach_ref = ges_base * 0.30
+            ges_ach_evites = ges_ach_ref * (sob_ach_pct / 100.0)
+
+            p_ges = round(ges_en_evites + ges_mob_evites + ges_ach_evites, 1)
+            p_capex = 0.0
+            p_cofin = 0.0
+            # Économie directe d'exploitation hors facture énergétique (carburants non consommés + achats évités)
+            eco_carb_ke = ges_mob_evites * 0.55
+            eco_ach_ke = ach_base_ke * (sob_ach_pct / 100.0) * 0.25
+            p_opex = round(-(eco_carb_ke + eco_ach_ke), 1)
+            p_rebond = 20.0
+            p_nom = f"Plan de sobriété structuré (-{deg_chauf:.1f}°C consigne, extinction -{ext_elec_pct}%, éco-conduite -{ecocond_pct}%, achats -{sob_ach_pct}%)"
+            p_note = "Mesures organisationnelles à 0 € CAPEX (suivi des consignes, extinction, éco-conduite et sobriété achats ; prudence rebond 20 %)."
+
+        elif "paramétrique m²" in sel_fam:
             pc1, pc2 = st.columns(2)
             surf = pc1.number_input("Surface concernée (m²)", min_value=10.0, value=1000.0, step=100.0, key=f"t2_surf_{d['id']}")
             chauf = pc2.selectbox("Vecteur thermique actuel", ["Gaz naturel", "Fioul", "Électricité"], key=f"t2_chauf_{d['id']}")
@@ -1927,7 +1986,7 @@ else:
 
         with st.form(f"t2_form_dec_{d['id']}"):
             st.caption("Les valeurs pré-calculées ci-dessous peuvent être ajustées selon les devis ou études disponibles avant validation :")
-            f_nom = st.text_input("Intitulé de l'action", value=p_nom, placeholder="Ex. Remplacement chaudière gaz par PAC")
+            f_nom = st.text_input("Intitulé de l'action", value=p_nom, placeholder="Ex. Plan de sobriété thermique & éco-conduite")
             c1, c2, c3 = st.columns(3)
             f_capex = c1.number_input("CAPEX brut (k€)", min_value=0.0, value=float(p_capex), step=10.0)
             f_cofin = c1.number_input("Cofinancements / aides — CEE, ADEME, Fonds Vert (k€)", min_value=0.0, value=float(p_cofin), step=10.0)
