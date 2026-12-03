@@ -100,14 +100,14 @@ DECISIONS_TYPES: Dict[str, Dict[str, Any]] = {
         "effet_rebond_pct": 15.0,
         "vigilance": "Vigilance sur l'emprise foncière, l'empreinte initiale des travaux, l'OPEX d'entretien et l'horizon de retour.",
     },
-    "Saisie libre / Décision personnalisée": {
-        "capex_brut_ke": 250.0,
-        "cofinancements_verts_ke": 70.0,
-        "opex_annuel_var_ke": -20.0,
-        "ges_evites_projet_t": 90.0,
-        "gain_energie_mwh": 150.0,
-        "effet_rebond_pct": 10.0,
-        "vigilance": "Décision sur mesure : renseigner vos propres hypothèses chiffrées et vérifier les pièces justificatives.",
+    "Autre décision (saisie libre)": {
+        "capex_brut_ke": 0.0,
+        "cofinancements_verts_ke": 0.0,
+        "opex_annuel_var_ke": 0.0,
+        "ges_evites_projet_t": 0.0,
+        "gain_energie_mwh": 0.0,
+        "effet_rebond_pct": 0.0,
+        "vigilance": "Saisissez librement l'intitulé et vos propres données chiffrées pour modéliser toute décision hors catalogue.",
     },
 }
 
@@ -141,14 +141,14 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "profil_entite": "Entreprise (PME / ETI)",
             "code_postal": "22000",
             "code_naf": "25.11Z",
-            "contexte_projet": "Audit d'une PME sans bilan GES préalable : estimation à partir des factures d'énergie, carburants et achats, puis test de décisions (isolation/ouvertures, parc véhicules, télétravail ou saisie libre).",
+            "contexte_projet": "Audit d'une PME sans bilan GES préalable : estimation à partir des factures d'énergie, carburants et achats, puis test de décisions (isolation/ouvertures, télétravail ou saisie libre).",
             "activer_retrospectif": True,
             "activer_etat_lieux": True,
             "activer_projection": True,
-            "ges_retro_n3_t": 620.0,
-            "ges_retro_n1_t": 585.0,
-            "conso_retro_n3_mwh": 1450.0,
-            "conso_retro_n1_mwh": 1380.0,
+            "ges_retro_n3_t": 680.0,
+            "ges_retro_n1_t": 635.0,
+            "conso_retro_n3_mwh": 1480.0,
+            "conso_retro_n1_mwh": 1390.0,
             "est_elec_mwh": 650.0,
             "est_gaz_mwh": 700.0,
             "est_carburant_l": 35000.0,
@@ -166,7 +166,6 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "sobriete_fonciere_pct": 80.0,
             "preuves_validees": False,
             "horizon_ans": 5,
-            "mode_decisions": "Avec décisions",
             "decisions_liste": [
                 {
                     "nom": "Isolation & changement des ouvertures atelier",
@@ -174,7 +173,7 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
                     "capex_brut_ke": 240.0,
                     "cofinancements_verts_ke": 80.0,
                     "opex_annuel_var_ke": -22.0,
-                    "ges_evites_projet_t": 58.0,
+                    "ges_evites_projet_t": 95.0,
                     "gain_energie_mwh": 165.0,
                     "effet_rebond_pct": 10.0,
                     "note": "Remplacement menuiseries vétustes et isolation toiture.",
@@ -185,7 +184,7 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
                     "capex_brut_ke": 15.0,
                     "cofinancements_verts_ke": 0.0,
                     "opex_annuel_var_ke": -8.0,
-                    "ges_evites_projet_t": 18.0,
+                    "ges_evites_projet_t": 32.0,
                     "gain_energie_mwh": 25.0,
                     "effet_rebond_pct": 20.0,
                     "note": "Réduction trajets domicile-travail avec prise en compte d'un effet rebond.",
@@ -238,7 +237,6 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "sobriete_fonciere_pct": 70.0,
             "preuves_validees": True,
             "horizon_ans": 10,
-            "mode_decisions": "Avec décisions",
             "decisions_liste": [
                 {
                     "nom": "Réseau structurant de pistes cyclables",
@@ -246,7 +244,7 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
                     "capex_brut_ke": 4800.0,
                     "cofinancements_verts_ke": 1900.0,
                     "opex_annuel_var_ke": 45.0,
-                    "ges_evites_projet_t": 890.0,
+                    "ges_evites_projet_t": 2100.0,
                     "gain_energie_mwh": 1150.0,
                     "effet_rebond_pct": 15.0,
                     "note": "Report modal progressif sur trajets courts et moyens.",
@@ -269,12 +267,12 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "avis_editable": "",
         },
         {
-            "id": "vert-ess-diagnostic-seul",
+            "id": "vert-ess-diagnostic",
             "nom_cible": "SCIC Tiers-Lieu & Réemploi Solidaire",
             "profil_entite": "Structure ESS",
             "code_postal": "44000",
             "code_naf": "68.20B",
-            "contexte_projet": "Diagnostic à date et objectifs sans décision d'investissement arrêtée à ce stade.",
+            "contexte_projet": "Diagnostic à date et suivi des objectifs pour un tiers-lieu en cours de structuration.",
             "activer_retrospectif": False,
             "activer_etat_lieux": True,
             "activer_projection": True,
@@ -299,7 +297,6 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "sobriete_fonciere_pct": 95.0,
             "preuves_validees": True,
             "horizon_ans": 5,
-            "mode_decisions": "Sans décision préalable (audit / objectifs)",
             "decisions_liste": [],
             "objectif_reduction_ges_pct": 25.0,
             "compensation_active": False,
@@ -333,6 +330,8 @@ def load_vert_from_supabase(client: Any) -> Optional[List[Dict[str, Any]]]:
             p = r.get("payload")
             if isinstance(p, dict) and p.get("nom_cible"):
                 p["id"] = str(r.get("id", p.get("id", f"v-{len(dossiers)+1}")))
+                if "decisions_liste" not in p or not isinstance(p["decisions_liste"], list):
+                    p["decisions_liste"] = []
                 dossiers.append(p)
         return dossiers if dossiers else None
     except Exception:
@@ -386,7 +385,7 @@ def render_bandeau_bleu(dossier: Dict[str, Any], bilan: Optional[Dict[str, Any]]
         f'align-items: center; gap: 16px; flex-wrap: wrap;">'
         f'<div style="flex: 1; min-width: 260px;">'
         f'<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; '
-        f'color: #bfdbfe;">{html.escape(NOM_SOLUTION)} • TRAJECTOIRE, NORMES, OBJECTIFS &amp; COMPENSATION</div>'
+        f'color: #bfdbfe;">{html.escape(NOM_SOLUTION)} • TRAJECTOIRE, DÉCISIONS, NORMES &amp; COMPENSATION</div>'
         f'<div style="font-size: 22px; font-weight: 800; margin: 4px 0 4px 0; color: #ffffff;">'
         f'{nom} <span style="font-size: 14px; font-weight: 500; color: #dbeafe;">({profil})</span></div>'
         f'<div style="font-size: 12px; font-style: italic; color: #eff6ff; margin-bottom: 6px;">'
@@ -394,7 +393,7 @@ def render_bandeau_bleu(dossier: Dict[str, Any], bilan: Optional[Dict[str, Any]]
         f'<div style="font-size: 12px; color: #dbeafe;">'
         f'NAF : <strong style="color:#ffffff;">{naf}</strong> • '
         f'CP : <strong style="color:#ffffff;">{cp}</strong> • '
-        f'Seuil positif : <strong style="color:#ffffff;">{SEUIL_POSITIF:.0f}/100</strong></div>'
+        f'Seuil avis global : <strong style="color:#ffffff;">{SEUIL_POSITIF:.0f}/100</strong></div>'
         f'</div>'
         f'{badge_droite}'
         f'</div>'
@@ -413,18 +412,6 @@ def estimer_ges_activite(dossier: Dict[str, Any]) -> float:
 
 
 def consolider_decisions(dossier: Dict[str, Any]) -> Dict[str, Any]:
-    if str(dossier.get("mode_decisions", "Avec décisions")) != "Avec décisions":
-        return {
-            "nb_decisions": 0,
-            "capex_brut": 0.0,
-            "cofin_verts": 0.0,
-            "capex_net": 0.0,
-            "opex_var_annuel": 0.0,
-            "ges_evites_brut": 0.0,
-            "ges_evites_net": 0.0,
-            "gain_energie_mwh": 0.0,
-        }
-
     liste = dossier.get("decisions_liste", [])
     if not isinstance(liste, list):
         liste = []
@@ -441,7 +428,7 @@ def consolider_decisions(dossier: Dict[str, Any]) -> Dict[str, Any]:
         cf = min(cb, max(0.0, float(dec.get("cofinancements_verts_ke", 0.0))))
         ov = float(dec.get("opex_annuel_var_ke", 0.0))
         geb = float(dec.get("ges_evites_projet_t", 0.0))
-        rebond = min(80.0, max(0.0, float(dec.get("effet_rebond_pct", 10.0))))
+        rebond = min(80.0, max(0.0, float(dec.get("effet_rebond_pct", 0.0))))
         facteur_real = 1.0 - (rebond / 100.0)
         gmwh = float(dec.get("gain_energie_mwh", 0.0))
 
@@ -480,6 +467,8 @@ def calculer_vert(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     gain_energie_opex_ke = round((cons["gain_energie_mwh"] * prix_mwh) / 1000.0, 1)
     opex_total_var_ke = round(cons["opex_var_annuel"] - gain_energie_opex_ke, 1)
+    economie_opex_annuelle_ke = round(max(0.0, -opex_total_var_ke), 1)
+    retour_financier_ans = round(cons["capex_net"] / economie_opex_annuelle_ke, 1) if economie_opex_annuelle_ke > 0 and cons["capex_net"] > 0 else 0.0
 
     ges_cumules_evites = cons["ges_evites_net"] * horizon
     cout_abattement_eur_t = round((cons["capex_net"] * 1000.0) / ges_cumules_evites, 0) if ges_cumules_evites > 0 and cons["capex_net"] > 0 else 0.0
@@ -511,6 +500,7 @@ def calculer_vert(dossier: Dict[str, Any]) -> Dict[str, Any]:
         "gain_mwh": cons["gain_energie_mwh"],
         "gain_energie_opex_ke": gain_energie_opex_ke,
         "opex_total_var_ke": opex_total_var_ke,
+        "retour_financier_ans": retour_financier_ans,
         "cout_abattement_eur_t": cout_abattement_eur_t,
         "obj_red_pct": obj_red_pct,
         "ges_cible_horizon_t": ges_cible_horizon_t,
@@ -522,6 +512,115 @@ def calculer_vert(dossier: Dict[str, Any]) -> Dict[str, Any]:
         "cout_annuel_comp_ke": cout_annuel_comp_ke,
         "ges_residuel_final_t": ges_residuel_final_t,
     }
+
+
+def construire_trajectoire_df(dossier: Dict[str, Any], calc: Dict[str, Any]) -> pd.DataFrame:
+    rows: List[Dict[str, Any]] = []
+    ges_t0 = calc["ges_t0"]
+    horizon = calc["horizon"]
+
+    if bool(dossier.get("activer_retrospectif", True)):
+        ges_n3 = max(0.0, float(dossier.get("ges_retro_n3_t", ges_t0)))
+        ges_n1 = max(0.0, float(dossier.get("ges_retro_n1_t", ges_t0)))
+        ges_n2 = round((ges_n3 + ges_n1) / 2.0, 1)
+        for label, val in [("N-3", ges_n3), ("N-2", ges_n2), ("N-1", ges_n1)]:
+            rows.append({
+                "Période": label,
+                "Phase": "Rétrospectif",
+                "GES Tendanciel / Historique (tCO2e)": round(val, 1),
+                "GES avec décisions (tCO2e)": round(val, 1),
+                "GES résiduel après comp. (tCO2e)": round(val, 1),
+                "Objectif cible (tCO2e)": None,
+                "CAPEX net (k€)": 0.0,
+                "Var. OPEX + Comp. (k€)": 0.0,
+                "Solde financier cumulé (k€)": 0.0,
+            })
+
+    rows.append({
+        "Période": "T0",
+        "Phase": "État des lieux",
+        "GES Tendanciel / Historique (tCO2e)": round(ges_t0, 1),
+        "GES avec décisions (tCO2e)": round(ges_t0, 1),
+        "GES résiduel après comp. (tCO2e)": round(ges_t0, 1),
+        "Objectif cible (tCO2e)": round(ges_t0, 1),
+        "CAPEX net (k€)": 0.0,
+        "Var. OPEX + Comp. (k€)": 0.0,
+        "Solde financier cumulé (k€)": 0.0,
+    })
+
+    if bool(dossier.get("activer_projection", True)):
+        solde_cumule = 0.0
+        ramp_years = min(2, horizon)
+        for y in range(1, horizon + 1):
+            frac_dec = min(1.0, y / float(ramp_years)) if calc["nb_decisions"] > 0 else 0.0
+            ges_dec = round(max(0.0, ges_t0 - calc["ges_evites"] * frac_dec), 1)
+            comp_y = round(ges_dec * (calc["part_comp_pct"] / 100.0), 1) if calc["comp_active"] else 0.0
+            ges_res = round(max(0.0, ges_dec - comp_y), 1)
+            obj_y = round(ges_t0 - (ges_t0 - calc["ges_cible_horizon_t"]) * (y / float(horizon)), 1)
+
+            capex_y = calc["capex_net_ke"] if y == 1 else 0.0
+            cout_comp_y = round((comp_y * float(dossier.get("cout_compensation_eur_t", 45.0))) / 1000.0, 1) if calc["comp_active"] else 0.0
+            opex_y = round(calc["opex_total_var_ke"] * frac_dec + cout_comp_y, 1)
+            # Solde cumulé : positif = gain financier net cumulé, négatif = effort financier net cumulé
+            solde_cumule = round(solde_cumule - capex_y - opex_y, 1)
+
+            rows.append({
+                "Période": f"T+{y}",
+                "Phase": "Projection",
+                "GES Tendanciel / Historique (tCO2e)": round(ges_t0, 1),
+                "GES avec décisions (tCO2e)": ges_dec,
+                "GES résiduel après comp. (tCO2e)": ges_res,
+                "Objectif cible (tCO2e)": obj_y,
+                "CAPEX net (k€)": capex_y,
+                "Var. OPEX + Comp. (k€)": opex_y,
+                "Solde financier cumulé (k€)": solde_cumule,
+            })
+
+    return pd.DataFrame(rows)
+
+
+def render_trajectoire_chart(df_traj: pd.DataFrame, comp_active: bool) -> None:
+    if go is not None:
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(
+            x=df_traj["Période"],
+            y=df_traj["GES Tendanciel / Historique (tCO2e)"],
+            mode="lines+markers",
+            name="Historique / Tendanciel (sans action)",
+            line=dict(color="#94a3b8", dash="dot", width=2),
+        ))
+        fig.add_trace(go.Scatter(
+            x=df_traj["Période"],
+            y=df_traj["GES avec décisions (tCO2e)"],
+            mode="lines+markers",
+            name="Trajectoire avec décisions",
+            line=dict(color="#1d4ed8", width=3),
+        ))
+        if comp_active:
+            fig.add_trace(go.Scatter(
+                x=df_traj["Période"],
+                y=df_traj["GES résiduel après comp. (tCO2e)"],
+                mode="lines+markers",
+                name="Résiduel après compensation",
+                line=dict(color="#059669", dash="dashdot", width=2.2),
+            ))
+        fig.add_trace(go.Scatter(
+            x=df_traj["Période"],
+            y=df_traj["Objectif cible (tCO2e)"],
+            mode="lines",
+            name="Trajectoire Objectif cible",
+            line=dict(color="#d97706", dash="dash", width=2),
+        ))
+        fig.update_layout(
+            yaxis_title="Émissions (tCO2e / an)",
+            xaxis_title="Horizon temporel",
+            height=370,
+            margin=dict(l=40, r=20, t=25, b=40),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.line_chart(df_traj.set_index("Période")[["GES Tendanciel / Historique (tCO2e)", "GES avec décisions (tCO2e)"]])
 
 
 def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
@@ -560,7 +659,10 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
             "Action requise": action,
         })
 
-    if float(dossier.get("dette_thermique_ke", 0.0)) > 800.0 and float(dossier.get("part_verte_depenses_pct", 0.0)) < 40.0:
+    dette_th = float(dossier.get("dette_thermique_ke", 0.0))
+    part_verte = float(dossier.get("part_verte_depenses_pct", 0.0))
+
+    if dette_th > 800.0 and part_verte < 40.0:
         red_flags_auto.append("Dette thermique importante sans part verte suffisante dans les investissements.")
 
     if calc["reduction_reelle_pct"] + 2.0 < calc["obj_red_pct"]:
@@ -576,31 +678,53 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
                 f"Recours excessif à la compensation ({calc['part_comp_pct']:.0f} %) avec faible réduction à la source ({calc['reduction_reelle_pct']:.1f} %)."
             )
         elif calc["part_comp_pct"] > 15.0:
-            vigilances_auto.append(f"Part de compensation significative ({calc['part_comp_pct']:.0f} %) : vérifier le budget annuel ({calc['cout_annuel_comp_ke']:.1f} k€/an).")
+            vigilances_auto.append(
+                f"Part de compensation significative ({calc['part_comp_pct']:.0f} %) : vérifier le budget annuel ({calc['cout_annuel_comp_ke']:.1f} k€/an)."
+            )
 
     preuves_ok = bool(dossier.get("preuves_validees", True))
     nb_rf_total = len(red_flags_auto) + int(dossier.get("nb_red_flags_manuels", 0))
     nb_vig_total = len(vigilances_auto) + int(dossier.get("nb_vigilances_manuelles", 0))
 
-    axe_carbone_ap = 80.0
-    axe_carbone_pond = max(25.0, min(92.0, 58.0 + calc["reduction_reelle_pct"] * 0.8 - (10.0 if calc["comp_active"] and calc["part_comp_pct"] > 25.0 else 0.0)))
-
-    axe_energie_ap = 82.0
-    axe_energie_pond = max(25.0, min(92.0, 62.0 + (12.0 if calc["gain_mwh"] > 0 else 0.0) - (10.0 if float(dossier.get("dette_thermique_ke", 0.0)) > 1500.0 else 0.0)))
-
-    axe_ress_ap = 80.0
-    axe_ress_pond = max(25.0, min(92.0, 0.5 * float(dossier.get("taux_valorisation_dechets_pct", 50.0)) + 0.35 * float(dossier.get("sobriete_fonciere_pct", 60.0)) + 10.0))
-
+    # 5 axes réels : Situation actuelle (T0) vs Situation projetée (avec décisions)
     nb_non_conf = sum(1 for _, e in reg_items if e == "Non")
     nb_part = sum(1 for _, e in reg_items if e == "Partiel")
-    axe_normes_ap = 85.0
-    axe_normes_pond = max(20.0, 90.0 - nb_non_conf * 20.0 - nb_part * 8.0)
 
-    axe_preuves_ap = 85.0
-    axe_preuves_pond = 80.0 if preuves_ok else 45.0
+    # Axe 1 : Carbone & Trajectoire
+    axe_carbone_t0 = max(25.0, min(85.0, 52.0 - calc["var_ges_retro_pct"] * 0.6))
+    axe_carbone_proj = max(
+        25.0,
+        min(
+            95.0,
+            axe_carbone_t0
+            + calc["reduction_reelle_pct"] * 0.9
+            - (10.0 if calc["comp_active"] and calc["part_comp_pct"] > 25.0 and calc["reduction_reelle_pct"] < 15.0 else 0.0),
+        ),
+    )
 
-    score_brut = round((axe_carbone_pond + axe_energie_pond + axe_ress_pond + axe_normes_pond) / 4.0 + 5.0, 1)
-    score_brut = min(92.0, max(35.0, score_brut))
+    # Axe 2 : Énergie & Bâti
+    axe_energie_t0 = max(25.0, min(85.0, 58.0 + part_verte * 0.25 - (12.0 if dette_th > 1500.0 else (6.0 if dette_th > 600.0 else 0.0))))
+    gain_e_pct = (calc["gain_mwh"] / calc["energie_t0"] * 100.0) if calc["energie_t0"] > 0 else 0.0
+    axe_energie_proj = max(25.0, min(95.0, axe_energie_t0 + gain_e_pct * 0.85))
+
+    # Axe 3 : Ressources & Déchets
+    axe_ress_t0 = max(
+        25.0,
+        min(90.0, 0.5 * float(dossier.get("taux_valorisation_dechets_pct", 50.0)) + 0.35 * float(dossier.get("sobriete_fonciere_pct", 60.0)) + 10.0),
+    )
+    bonus_ress = 8.0 if any("circulaire" in str(d.get("type_decision", "")).lower() or "foncier" in str(d.get("type_decision", "")).lower() for d in dossier.get("decisions_liste", [])) else 0.0
+    axe_ress_proj = min(95.0, axe_ress_t0 + bonus_ress)
+
+    # Axe 4 : Conformité normes
+    axe_normes_t0 = max(20.0, 90.0 - nb_non_conf * 20.0 - nb_part * 8.0)
+    axe_normes_proj = min(95.0, axe_normes_t0 + (6.0 if calc["nb_decisions"] > 0 and nb_non_conf == 0 else 0.0))
+
+    # Axe 5 : Preuves & Fiabilité
+    axe_preuves_t0 = 82.0 if preuves_ok else 45.0
+    axe_preuves_proj = 85.0 if preuves_ok else 52.0
+
+    score_brut = round((axe_carbone_proj + axe_energie_proj + axe_ress_proj + axe_normes_proj) / 4.0 + 4.0, 1)
+    score_brut = min(94.0, max(35.0, score_brut))
 
     retenue_preuves = 0.0 if preuves_ok else 8.0
     retenue_rf = round(nb_rf_total * 9.0, 1)
@@ -611,14 +735,14 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
     ecart_seuil = round(score_pondere - SEUIL_POSITIF, 1)
 
     explication_note = (
-        f"Note pondérée (et non une moyenne simple des axes) : base environnementale {score_brut:.1f}/100 "
+        f"Note globale pondérée (et non une moyenne simple des axes) : base environnementale projetée {score_brut:.1f}/100 "
         f"- retenues ciblées {total_retenues:.1f} pt (Red Flags : -{retenue_rf:.1f}, vigilances : -{retenue_vig:.1f}, "
         f"preuves : -{retenue_preuves:.1f}) = {score_pondere:.1f}/100."
     )
 
     conditions_liste = [
         {
-            "libelle": f"Note pondérée supérieure ou égale à {SEUIL_POSITIF:.0f}/100",
+            "libelle": f"Note globale pondérée supérieure ou égale à {SEUIL_POSITIF:.0f}/100",
             "validee": score_pondere >= SEUIL_POSITIF,
             "detail": f"{score_pondere:.1f}/100 ({ecart_seuil:+.1f} pt vs seuil)",
         },
@@ -628,9 +752,9 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
             "detail": "Aucun Red Flag bloquant" if nb_rf_total == 0 else f"{nb_rf_total} Red Flag(s) détecté(s)",
         },
         {
-            "libelle": "Cohérence de la trajectoire, des leviers et de la compensation",
-            "validee": (calc["ges_evites"] > 0 or str(dossier.get("mode_decisions", "")) != "Avec décisions") and (not calc["comp_active"] or calc["part_comp_pct"] <= 25.0 or calc["reduction_reelle_pct"] >= 15.0),
-            "detail": f"Mode : {dossier.get('mode_decisions')} | GES évités nets : {calc['ges_evites']:.0f} t/an",
+            "libelle": "Cohérence de la trajectoire, des décisions et de la compensation",
+            "validee": (not calc["comp_active"] or calc["part_comp_pct"] <= 25.0 or calc["reduction_reelle_pct"] >= 15.0),
+            "detail": f"{calc['nb_decisions']} décision(s) | GES évités nets : {calc['ges_evites']:.0f} t/an ({calc['reduction_reelle_pct']:.1f} %)",
         },
         {
             "libelle": "Pièces justificatives environnementales & réglementaires validées",
@@ -655,29 +779,23 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
         "Ressources & Déchets",
         "Conformité normes",
         "Preuves & Fiabilité",
-        "Note globale",
-    ]
-    valeurs_apriori = [
-        round(axe_carbone_ap, 1),
-        round(axe_energie_ap, 1),
-        round(axe_ress_ap, 1),
-        round(axe_normes_ap, 1),
-        round(axe_preuves_ap, 1),
-        round(min(95.0, (axe_carbone_ap + axe_energie_ap + axe_ress_ap + axe_normes_ap) / 4.0), 1),
-    ]
-    valeurs_ponderees = [
-        round(axe_carbone_pond, 1),
-        round(axe_energie_pond, 1),
-        round(axe_ress_pond, 1),
-        round(axe_normes_pond, 1),
-        round(axe_preuves_pond, 1),
-        score_pondere,
     ]
     radar = {
         "axes": axes,
-        "valeurs_a_priori": valeurs_apriori,
-        "valeurs_ponderees": valeurs_ponderees,
-        "seuil_reference": [SEUIL_POSITIF] * len(axes),
+        "valeurs_t0": [
+            round(axe_carbone_t0, 1),
+            round(axe_energie_t0, 1),
+            round(axe_ress_t0, 1),
+            round(axe_normes_t0, 1),
+            round(axe_preuves_t0, 1),
+        ],
+        "valeurs_projetees": [
+            round(axe_carbone_proj, 1),
+            round(axe_energie_proj, 1),
+            round(axe_ress_proj, 1),
+            round(axe_normes_proj, 1),
+            round(axe_preuves_proj, 1),
+        ],
     }
 
     profil = dossier.get("profil_entite", "Collectivité territoriale")
@@ -690,9 +808,10 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
     )
 
     diag_defaut = (
-        f"- Profil : {profil} (NAF {dossier.get('code_naf', '')}) • Mode : {dossier.get('mode_decisions')}.\n"
-        f"- Situation à date (T0) : émissions brutes de {calc['ges_t0']:.0f} tCO2e/an et consommation énergétique de {calc['energie_t0']:.0f} MWh/an "
-        f"(facture estimée à {calc['facture_energie_t0_ke']:.0f} k€/an) ; dette thermique estimée à {float(dossier.get('dette_thermique_ke', 0.0)):.0f} k€.\n"
+        f"- Profil : {profil} (NAF {dossier.get('code_naf', '')}).\n"
+        f"- Historique & Situation à date (T0) : évolution rétrospective GES de {calc['var_ges_retro_pct']:+.1f} %, "
+        f"émissions brutes T0 de {calc['ges_t0']:.0f} tCO2e/an et consommation énergétique de {calc['energie_t0']:.0f} MWh/an "
+        f"(facture estimée à {calc['facture_energie_t0_ke']:.0f} k€/an) ; dette thermique estimée à {dette_th:.0f} k€.\n"
         f"- Projection ({calc['horizon']} ans, {calc['nb_decisions']} décision(s) active(s)) : CAPEX brut {calc['capex_brut']:.0f} k€, "
         f"cofinancements verts {calc['cofin_verts']:.0f} k€ (CAPEX net {calc['capex_net_ke']:.0f} k€), "
         f"GES évités nets {calc['ges_evites']:.0f} tCO2e/an ({calc['reduction_reelle_pct']:.1f} % vs objectif {calc['obj_red_pct']:.0f} %), "
@@ -733,6 +852,7 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     return {
         "calc": calc,
+        "trajectoire_df": construire_trajectoire_df(dossier, calc),
         "controles_reg": controles_reg,
         "red_flags_auto": red_flags_auto,
         "vigilances_auto": vigilances_auto,
@@ -755,35 +875,28 @@ def evaluer_vert_complet(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
 def build_radar_svg(radar: Dict[str, Any]) -> str:
     axes = radar["axes"]
-    val_ap = radar["valeurs_a_priori"]
-    val_po = radar["valeurs_ponderees"]
-    seuil = radar["seuil_reference"]
+    val_t0 = radar["valeurs_t0"]
+    val_pr = radar["valeurs_projetees"]
 
     cx, cy, r_max = 285, 195, 105
     n = len(axes)
-    pts_ap, pts_po, pts_seuil, elems = [], [], [], []
+    pts_t0, pts_pr, elems = [], [], []
 
-    for r_frac in (0.25, 0.5, 0.65, 1.0):
+    for r_frac in (0.25, 0.5, 0.75, 1.0):
         ring = []
         for i in range(n):
             ang = -math.pi / 2 + (2 * math.pi * i / n)
             rr = r_max * r_frac
             ring.append(f"{cx + rr * math.cos(ang):.1f},{cy + rr * math.sin(ang):.1f}")
-        is_s = abs(r_frac - 0.65) < 0.01
-        dash = ' stroke-dasharray="4,3"' if is_s else ""
-        col = "#d97706" if is_s else "#e2e8f0"
-        sw = "1.5" if is_s else "1.0"
-        elems.append(f'<polygon points="{" ".join(ring)}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} />')
+        elems.append(f'<polygon points="{" ".join(ring)}" fill="none" stroke="#e2e8f0" stroke-width="1.0" />')
 
     for i, axe in enumerate(axes):
         ang = -math.pi / 2 + (2 * math.pi * i / n)
-        ra = (max(0.0, min(100.0, val_ap[i])) / 100.0) * r_max
-        rp = (max(0.0, min(100.0, val_po[i])) / 100.0) * r_max
-        rs = (max(0.0, min(100.0, seuil[i])) / 100.0) * r_max
+        r0 = (max(0.0, min(100.0, val_t0[i])) / 100.0) * r_max
+        rp = (max(0.0, min(100.0, val_pr[i])) / 100.0) * r_max
 
-        ax_x, ax_y = cx + ra * math.cos(ang), cy + ra * math.sin(ang)
-        px_x, py_y = cx + rp * math.cos(ang), cy + rp * math.sin(ang)
-        sx_x, sx_y = cx + rs * math.cos(ang), cy + rs * math.sin(ang)
+        x0, y0 = cx + r0 * math.cos(ang), cy + r0 * math.sin(ang)
+        xp, yp = cx + rp * math.cos(ang), cy + rp * math.sin(ang)
         ex, ey = cx + r_max * math.cos(ang), cy + r_max * math.sin(ang)
         lx, ly = cx + (r_max + 24) * math.cos(ang), cy + (r_max + 24) * math.sin(ang)
 
@@ -797,60 +910,52 @@ def build_radar_svg(radar: Dict[str, Any]) -> str:
         else:
             anchor = "middle"
 
-        pts_ap.append(f"{ax_x:.1f},{ax_y:.1f}")
-        pts_po.append(f"{px_x:.1f},{py_y:.1f}")
-        pts_seuil.append(f"{sx_x:.1f},{sx_y:.1f}")
+        pts_t0.append(f"{x0:.1f},{y0:.1f}")
+        pts_pr.append(f"{xp:.1f},{yp:.1f}")
 
         elems.append(
             f'<line x1="{cx}" y1="{cy}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="#cbd5e1" stroke-width="1" />'
             f'<text x="{lx:.1f}" y="{ly:.1f}" font-size="10.5" font-weight="600" text-anchor="{anchor}" fill="#0f172a">'
-            f'{html.escape(axe)} (P:{val_po[i]:.0f} / AP:{val_ap[i]:.0f})</text>'
+            f'{html.escape(axe)} (T0:{val_t0[i]:.0f} → Proj:{val_pr[i]:.0f})</text>'
         )
 
     legende = (
-        '<text x="14" y="20" font-size="10.5" fill="#64748b">.. Déclaratif (A priori)</text>'
-        '<text x="165" y="20" font-size="10.5" fill="#d97706">- - Seuil attendu (65 %)</text>'
-        '<text x="325" y="20" font-size="10.5" fill="#1d4ed8" font-weight="700">— Note pondérée / Vérifiée</text>'
+        '<text x="20" y="20" font-size="11" fill="#64748b">- - Situation actuelle (T0)</text>'
+        '<text x="220" y="20" font-size="11" fill="#1d4ed8" font-weight="700">— Situation projetée (avec décisions)</text>'
     )
     return (
         f'<svg viewBox="0 0 570 390" width="100%" height="375" xmlns="http://www.w3.org/2000/svg">'
         f'{legende}{"".join(elems)}'
-        f'<polygon points="{" ".join(pts_seuil)}" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,3" />'
-        f'<polygon points="{" ".join(pts_ap)}" fill="rgba(100,116,139,0.10)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="2,2" />'
-        f'<polygon points="{" ".join(pts_po)}" fill="rgba(29,78,216,0.22)" stroke="#1d4ed8" stroke-width="2.2" />'
+        f'<polygon points="{" ".join(pts_t0)}" fill="rgba(100,116,139,0.12)" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,3" />'
+        f'<polygon points="{" ".join(pts_pr)}" fill="rgba(29,78,216,0.22)" stroke="#1d4ed8" stroke-width="2.4" />'
         f'</svg>'
     )
 
 
-def render_radar(radar: Dict[str, Any], nom_cible: str) -> None:
+def render_radar(radar: Dict[str, Any]) -> None:
     if go is not None:
         axes = radar["axes"]
         fig = go.Figure()
         fig.add_trace(go.Scatterpolar(
-            r=radar["valeurs_a_priori"] + [radar["valeurs_a_priori"][0]],
-            theta=axes + [axes[0]],
-            fill="none",
-            name="Déclaratif (A priori)",
-            line=dict(color="#64748b", dash="dot"),
-        ))
-        fig.add_trace(go.Scatterpolar(
-            r=radar["seuil_reference"] + [radar["seuil_reference"][0]],
-            theta=axes + [axes[0]],
-            fill="none",
-            name="Seuil attendu (65 %)",
-            line=dict(color="#d97706", dash="dash"),
-        ))
-        fig.add_trace(go.Scatterpolar(
-            r=radar["valeurs_ponderees"] + [radar["valeurs_ponderees"][0]],
+            r=radar["valeurs_t0"] + [radar["valeurs_t0"][0]],
             theta=axes + [axes[0]],
             fill="toself",
-            name=f"Note pondérée ({nom_cible})",
-            line=dict(color="#1d4ed8"),
+            fillcolor="rgba(100,116,139,0.12)",
+            name="Situation actuelle (T0)",
+            line=dict(color="#64748b", dash="dash", width=2),
+        ))
+        fig.add_trace(go.Scatterpolar(
+            r=radar["valeurs_projetees"] + [radar["valeurs_projetees"][0]],
+            theta=axes + [axes[0]],
+            fill="toself",
+            fillcolor="rgba(29,78,216,0.22)",
+            name="Situation projetée (avec décisions)",
+            line=dict(color="#1d4ed8", width=2.5),
         ))
         fig.update_layout(
             polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
             showlegend=True,
-            height=400,
+            height=390,
             margin=dict(l=65, r=65, t=35, b=35),
         )
         st.plotly_chart(fig, use_container_width=True)
@@ -865,7 +970,6 @@ def build_excel_vert(dossier: Dict[str, Any], bilan: Dict[str, Any]) -> bytes:
         "Solution": NOM_SOLUTION,
         "Dossier": dossier["nom_cible"],
         "Profil": dossier["profil_entite"],
-        "Mode décisions": dossier.get("mode_decisions", ""),
         "Note pondérée (/100)": bilan["score_pondere"],
         "Seuil positif (/100)": SEUIL_POSITIF,
         "Avis expert": bilan["statut"],
@@ -886,6 +990,7 @@ def build_excel_vert(dossier: Dict[str, Any], bilan: Dict[str, Any]) -> bytes:
 
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
         df_synth.to_excel(writer, sheet_name="Synthese_Vert", index=False)
+        bilan["trajectoire_df"].to_excel(writer, sheet_name="Trajectoire_Annuelle", index=False)
         df_dec.to_excel(writer, sheet_name="Decisions", index=False)
         df_avis.to_excel(writer, sheet_name="Avis_Expert", index=False)
     output.seek(0)
@@ -953,7 +1058,7 @@ def build_tbi_ru_vert_html(dossier: Dict[str, Any], bilan: Dict[str, Any]) -> st
 
   <div class="grid-2">
     <div class="box">
-      <h2>Toile d'araignée (Déclaratif vs Seuil 65% vs Note pondérée)</h2>
+      <h2>Profil environnemental (Situation actuelle T0 vs Projetée)</h2>
       {radar_svg}
     </div>
     <div class="box">
@@ -1064,7 +1169,6 @@ def render_sidebar() -> str:
                     "sobriete_fonciere_pct": 75.0,
                     "preuves_validees": False,
                     "horizon_ans": 5,
-                    "mode_decisions": "Sans décision préalable (audit / objectifs)",
                     "decisions_liste": [],
                     "objectif_reduction_ges_pct": 30.0,
                     "compensation_active": False,
@@ -1106,7 +1210,7 @@ def render_portefeuille_vert() -> None:
         rows.append({
             "Dossier": d["nom_cible"],
             "Profil": d["profil_entite"],
-            "Mode": d.get("mode_decisions", ""),
+            "Décisions": c["nb_decisions"],
             "GES T0 (t/an)": c["ges_t0"],
             "GES évités nets (t/an)": c["ges_evites"],
             "CAPEX net (k€)": c["capex_net_ke"],
@@ -1125,11 +1229,11 @@ def render_audit_vert(dossier: Dict[str, Any]) -> None:
         "1. Horizons & Estimation GES",
         "2. Décisions, Objectifs & Compensation",
         "3. Normes & Réglementation",
-        "4. Synthèse, Radar & Avis Expert",
+        "4. Trajectoire, Synthèse & Avis Expert",
     ])
 
     with t1:
-        st.subheader("Horizons temporels (ensemble ou séparément) & estimation GES depuis les données d'activité")
+        st.subheader("Horizons temporels (ensemble ou séparément) & estimation GES")
         p_col1, p_col2, p_col3 = st.columns([1.4, 0.8, 0.8])
         with p_col1:
             profils = list(PROFILS_ENTITE.keys())
@@ -1162,7 +1266,7 @@ def render_audit_vert(dossier: Dict[str, Any]) -> None:
                 dossier["sobriete_fonciere_pct"] = st.slider("Sobriété foncière / réemploi bâti (%)", 0.0, 100.0, float(dossier["sobriete_fonciere_pct"]), 1.0, key=f"sob_{dossier['id']}")
 
         with st.expander("🧮 Pas de bilan GES ? Estimer à partir des factures / données d'activité", expanded=not bool(dossier["preuves_validees"])):
-            st.caption("Renseignez les données disponibles (factures électricité/gaz, litres de carburant, achats) avec des facteurs indicatifs modifiables.")
+            st.caption("Ordres de grandeur pré-remplis (ajustables si vous disposez de facteurs plus fins issus de la Base Empreinte® ADEME).")
             e1, e2, e3, e4 = st.columns(4)
             with e1:
                 dossier["est_elec_mwh"] = st.number_input("Électricité (MWh/an)", min_value=0.0, value=float(dossier.get("est_elec_mwh", 0.0)), step=25.0, key=f"emwh_{dossier['id']}")
@@ -1187,73 +1291,72 @@ def render_audit_vert(dossier: Dict[str, Any]) -> None:
                 st.rerun()
 
     with t2:
-        st.subheader("Mode d'analyse, décisions (catalogue ou saisie libre), objectifs & compensation")
-        modes = ["Avec décisions", "Sans décision préalable (audit / objectifs)"]
-        idx_mode = modes.index(dossier.get("mode_decisions", modes[0])) if dossier.get("mode_decisions") in modes else 0
-        dossier["mode_decisions"] = st.radio("Approche retenue", options=modes, index=idx_mode, horizontal=True, key=f"md_{dossier['id']}")
+        st.subheader("Décisions (catalogue pré-rempli ou saisie libre), objectifs & compensation")
+        types_list = list(DECISIONS_TYPES.keys())
+        sel_type = st.selectbox("Choisir une décision type (ordres de grandeur modifiables) ou « Autre décision (saisie libre) »", options=types_list, key=f"sel_dt_{dossier['id']}")
+        preset = DECISIONS_TYPES[sel_type]
+        st.caption(f"**Repère / vigilance :** {preset['vigilance']}")
 
-        if dossier["mode_decisions"] == "Avec décisions":
-            st.markdown("#### Ajouter une décision (type ou saisie libre avec vos propres chiffres)")
-            types_list = list(DECISIONS_TYPES.keys())
-            sel_type = st.selectbox("Choisir un type de décision ou « Saisie libre »", options=types_list, key=f"sel_dt_{dossier['id']}")
-            preset = DECISIONS_TYPES[sel_type]
-            st.caption(f"**Point de vigilance type :** {preset['vigilance']}")
+        with st.form(f"add_dec_form_{dossier['id']}"):
+            default_label = "" if sel_type == "Autre décision (saisie libre)" else sel_type.split(" (")[0]
+            d_nom = st.text_input("Intitulé de la décision", value=default_label, placeholder="Ex. Remplacement flotte 5 utilitaires, nouvel outil de production...")
+            c1, c2, c3 = st.columns(3)
+            with c1:
+                d_capex = st.number_input("CAPEX brut / coût immédiat (k€)", min_value=0.0, value=float(preset["capex_brut_ke"]), step=10.0)
+                d_cofin = st.number_input("Aides / subventions / CEE (k€)", min_value=0.0, value=float(preset["cofinancements_verts_ke"]), step=10.0)
+            with c2:
+                d_opex = st.number_input("Variation OPEX hors énergie (k€/an, '-' = économie)", value=float(preset["opex_annuel_var_ke"]), step=5.0)
+                d_rebond = st.slider("Effet rebond / prudence (%)", 0.0, 60.0, float(preset["effet_rebond_pct"]), 5.0)
+            with c3:
+                d_ges = st.number_input("GES évités / réduits (tCO2e/an)", min_value=0.0, value=float(preset["ges_evites_projet_t"]), step=5.0)
+                d_mwh = st.number_input("Gain d'énergie (MWh/an)", min_value=0.0, value=float(preset["gain_energie_mwh"]), step=10.0)
+            d_note = st.text_input("Hypothèse ou commentaire libre", value="" if sel_type == "Autre décision (saisie libre)" else preset["vigilance"])
+            if st.form_submit_button("Ajouter cette décision au dossier"):
+                if not isinstance(dossier.get("decisions_liste"), list):
+                    dossier["decisions_liste"] = []
+                dossier["decisions_liste"].append({
+                    "nom": d_nom.strip() or sel_type,
+                    "type_decision": sel_type,
+                    "capex_brut_ke": d_capex,
+                    "cofinancements_verts_ke": d_cofin,
+                    "opex_annuel_var_ke": d_opex,
+                    "ges_evites_projet_t": d_ges,
+                    "gain_energie_mwh": d_mwh,
+                    "effet_rebond_pct": d_rebond,
+                    "note": d_note.strip(),
+                })
+                st.rerun()
 
-            with st.form(f"add_dec_form_{dossier['id']}"):
-                d_nom = st.text_input("Intitulé de la décision", value=sel_type.split(" (")[0])
-                c1, c2, c3 = st.columns(3)
-                with c1:
-                    d_capex = st.number_input("CAPEX brut / coût immédiat (k€)", min_value=0.0, value=float(preset["capex_brut_ke"]), step=10.0)
-                    d_cofin = st.number_input("Aides / subventions / CEE (k€)", min_value=0.0, value=float(preset["cofinancements_verts_ke"]), step=10.0)
-                with c2:
-                    d_opex = st.number_input("Variation OPEX hors énergie (k€/an, '-' = gain)", value=float(preset["opex_annuel_var_ke"]), step=5.0)
-                    d_rebond = st.slider("Effet rebond / prudence (%)", 0.0, 60.0, float(preset["effet_rebond_pct"]), 5.0)
-                with c3:
-                    d_ges = st.number_input("GES évités / réduits (tCO2e/an)", min_value=0.0, value=float(preset["ges_evites_projet_t"]), step=5.0)
-                    d_mwh = st.number_input("Gain d'énergie (MWh/an)", min_value=0.0, value=float(preset["gain_energie_mwh"]), step=10.0)
-                d_note = st.text_input("Hypothèse ou commentaire libre", value=preset["vigilance"])
-                if st.form_submit_button("Ajouter cette décision au dossier"):
-                    if not isinstance(dossier.get("decisions_liste"), list):
-                        dossier["decisions_liste"] = []
-                    dossier["decisions_liste"].append({
-                        "nom": d_nom.strip() or sel_type,
-                        "type_decision": sel_type,
-                        "capex_brut_ke": d_capex,
-                        "cofinancements_verts_ke": d_cofin,
-                        "opex_annuel_var_ke": d_opex,
-                        "ges_evites_projet_t": d_ges,
-                        "gain_energie_mwh": d_mwh,
-                        "effet_rebond_pct": d_rebond,
-                        "note": d_note.strip(),
-                    })
-                    st.rerun()
-
-            liste_dec = dossier.get("decisions_liste", [])
-            if liste_dec:
-                st.markdown("#### Décisions actives dans le dossier")
-                df_d = pd.DataFrame([{
-                    "Décision": x.get("nom", ""),
-                    "CAPEX brut (k€)": x.get("capex_brut_ke", 0.0),
-                    "Aides/CEE (k€)": x.get("cofinancements_verts_ke", 0.0),
-                    "Var. OPEX (k€/an)": x.get("opex_annuel_var_ke", 0.0),
-                    "GES évités bruts (t/an)": x.get("ges_evites_projet_t", 0.0),
-                    "Effet rebond (%)": x.get("effet_rebond_pct", 0.0),
-                    "Gain énergie (MWh/an)": x.get("gain_energie_mwh", 0.0),
-                } for x in liste_dec])
-                st.dataframe(df_d, use_container_width=True, hide_index=True)
-                if st.button("Effacer la dernière décision", key=f"del_last_dec_{dossier['id']}"):
+        liste_dec = dossier.get("decisions_liste", [])
+        if liste_dec:
+            st.markdown("#### Décisions actives dans le dossier")
+            df_d = pd.DataFrame([{
+                "Décision": x.get("nom", ""),
+                "CAPEX brut (k€)": x.get("capex_brut_ke", 0.0),
+                "Aides/CEE (k€)": x.get("cofinancements_verts_ke", 0.0),
+                "Var. OPEX (k€/an)": x.get("opex_annuel_var_ke", 0.0),
+                "GES évités bruts (t/an)": x.get("ges_evites_projet_t", 0.0),
+                "Effet rebond (%)": x.get("effet_rebond_pct", 0.0),
+                "Gain énergie (MWh/an)": x.get("gain_energie_mwh", 0.0),
+            } for x in liste_dec])
+            st.dataframe(df_d, use_container_width=True, hide_index=True)
+            b_del1, b_del2 = st.columns([1, 3])
+            with b_del1:
+                if st.button("Supprimer la dernière décision", key=f"del_last_dec_{dossier['id']}"):
                     dossier["decisions_liste"].pop()
                     st.rerun()
-            else:
-                st.info("Aucune décision ajoutée pour l'instant : vous pouvez en ajouter ci-dessus ou passer en mode « Sans décision préalable ».")
+            with b_del2:
+                if st.button("Vider toutes les décisions", key=f"clear_dec_{dossier['id']}"):
+                    dossier["decisions_liste"] = []
+                    st.rerun()
         else:
-            st.info("Mode sans décision préalable : vous pilotez la trajectoire à partir de vos objectifs globaux, de la dette thermique, de la conformité et de la compensation éventuelle.")
+            st.info("Aucune décision enregistrée : l'outil modélise la trajectoire tendancielle (sans action). Ajoutez une décision ci-dessus pour simuler son impact.")
 
         st.divider()
         st.markdown("#### Objectif de réduction & Compensation encadrée (sur le résiduel)")
         o1, o2 = st.columns(2)
         with o1:
-            dossier["objectif_reduction_ges_pct"] = st.slider("Objectif de réduction des émissions (%)", 0.0, 90.0, float(dossier["objectif_reduction_ges_pct"]), 1.0, key=f"objg_{dossier['id']}")
+            dossier["objectif_reduction_ges_pct"] = st.slider("Objectif de réduction des émissions à l'horizon (%)", 0.0, 90.0, float(dossier["objectif_reduction_ges_pct"]), 1.0, key=f"objg_{dossier['id']}")
             dossier["compensation_active"] = st.checkbox("Activer la logique de compensation sur le résiduel", value=bool(dossier["compensation_active"]), key=f"compa_{dossier['id']}")
         with o2:
             if dossier["compensation_active"]:
@@ -1289,21 +1392,28 @@ def render_audit_vert(dossier: Dict[str, Any]) -> None:
     with t4:
         bilan = evaluer_vert_complet(dossier)
         c1, c2, c3 = st.columns(3)
-        c1.metric("Note pondérée / 100", f"{bilan['score_pondere']:.1f} / 100", f"{bilan['ecart_seuil']:+.1f} vs 65")
+        c1.metric("Note globale pondérée / 100", f"{bilan['score_pondere']:.1f} / 100", f"{bilan['ecart_seuil']:+.1f} vs 65")
         c2.metric("Avis expert (amont comité)", bilan["statut"])
         c3.metric("Red Flags totaux", str(bilan["nb_rf_total"]))
 
         st.info(f"**Pourquoi ce n'est pas une moyenne simple :** {bilan['explication_note']}")
-        for cond in bilan["conditions_liste"]:
-            st.markdown(f"- {'✅' if cond['validee'] else '❌'} **{cond['libelle']}** — {cond['detail']}")
+
+        st.divider()
+        st.subheader("Suivi de trajectoire (Rétrospectif → T0 → Projection)")
+        render_trajectoire_chart(bilan["trajectoire_df"], bilan["calc"]["comp_active"])
+        with st.expander("📊 Voir le détail chiffré année par année (émissions, CAPEX, OPEX cumulés)", expanded=False):
+            st.dataframe(bilan["trajectoire_df"], use_container_width=True, hide_index=True)
 
         st.divider()
         col_r, col_f = st.columns([1.15, 1])
         with col_r:
-            st.subheader("Toile d'araignée — Déclaratif vs Seuil 65% vs Note pondérée")
-            render_radar(bilan["radar"], dossier["nom_cible"])
+            st.subheader("Profil environnemental — Situation actuelle (T0) vs Projetée")
+            render_radar(bilan["radar"])
         with col_f:
-            st.subheader("Red Flags & Vigilances")
+            st.subheader("Conditions, Red Flags & Vigilances")
+            for cond in bilan["conditions_liste"]:
+                st.markdown(f"- {'✅' if cond['validee'] else '❌'} **{cond['libelle']}** — {cond['detail']}")
+            st.markdown("---")
             if bilan["red_flags_auto"]:
                 for rf in bilan["red_flags_auto"]:
                     st.markdown(f"- 🚩 {rf}")
