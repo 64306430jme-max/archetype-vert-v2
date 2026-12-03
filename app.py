@@ -170,9 +170,6 @@ NORMES: Dict[str, Dict[str, Any]] = {
 }
 
 
-# =============================================================================
-# CONNEXION SUPABASE & SANITIZATION
-# =============================================================================
 def get_secret_or_env(key: str) -> str:
     try:
         if key in st.secrets and st.secrets[key]:
@@ -486,9 +483,6 @@ def save_vert_to_supabase(client: Any, dossier: Dict[str, Any], bilan: Dict[str,
         return False
 
 
-# =============================================================================
-# MOTEUR DE CALCULS & NOTATION NORMATIVE (SNBC + PLANCHERS LÉGAUX)
-# =============================================================================
 def calculer_annuite_emprunt(capital_ke: float, taux_pct: float, duree_ans: int) -> float:
     if capital_ke <= 0 or duree_ans <= 0:
         return 0.0
@@ -1016,9 +1010,6 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
 </body></html>"""
 
 
-# =============================================================================
-# INITIALISATION DE LA SESSION & BARRE LATÉRALE
-# =============================================================================
 if "dossiers_vert" not in st.session_state:
     sb_init = init_supabase_client()
     loaded = load_vert_from_supabase(sb_init)
@@ -1065,9 +1056,6 @@ st.sidebar.markdown("---")
 st.sidebar.caption(MENTION_IDENTITE)
 
 
-# =============================================================================
-# VUE PORTEFEUILLE MULTI-PROFILS
-# =============================================================================
 if vue_active == "Portefeuille multi-profils":
     st.title(f"{NOM_SOLUTION} — Portefeuille & Dossier Étalon")
     st.caption("Comparaison des dossiers audités sur la même grille normative (SNBC -4,2 %/an & planchers légaux).")
@@ -1088,9 +1076,6 @@ if vue_active == "Portefeuille multi-profils":
         })
     st.dataframe(pd.DataFrame(rows_pf), use_container_width=True)
 
-# =============================================================================
-# VUE AUDIT & SIMULATION (4 ONGLETS COMPLETS)
-# =============================================================================
 else:
     idx_d = next((i for i, x in enumerate(st.session_state.dossiers_vert) if x["id"] == st.session_state.active_vert_id), 0)
     d = sanitize_dossier(st.session_state.dossiers_vert[idx_d], idx_d + 1)
@@ -1200,6 +1185,80 @@ else:
             d["part_verte_depenses_pct"] = st.slider("Part verte des dépenses (%)", 0.0, 100.0, float(d["part_verte_depenses_pct"]), 1.0, key=f"t1_pverte_{d['id']}")
             d["taux_valorisation_dechets_pct"] = st.slider("Valorisation déchets (%)", 0.0, 100.0, float(d["taux_valorisation_dechets_pct"]), 1.0, key=f"t1_vd_{d['id']}")
             d["sobriete_fonciere_pct"] = st.slider("Sobriété foncière (%)", 0.0, 100.0, float(d["sobriete_fonciere_pct"]), 1.0, key=f"t1_sf_{d['id']}")
+
+        # QUESTIONNAIRE TERRAIN (DÉCHETS & SOBRIÉTÉ FONCIÈRE) — TOUTES STRUCTURES
+        with st.expander("Questionnaire d'estimation terrain : déchets & sobriété foncière (toutes structures)"):
+            st.caption(
+                "Utile pour toute structure (petite ou grande) lorsque les taux de valorisation matière ou de sobriété foncière "
+                "ne sont pas encore consolidés dans un bilan unique. Vous pouvez ensuite ajuster librement les curseurs ci-dessus."
+            )
+            qt1, qt2 = st.columns(2)
+            with qt1:
+                qd_tri = st.selectbox(
+                    "1. Tri, réemploi & valorisation des flux courants :",
+                    [
+                        "Collecte mixte majoritaire / peu de tri structuré",
+                        "Tri de base (papier/carton/emballages) ponctuel",
+                        "Filières de tri, recyclage ou réemploi organisées sur les flux principaux",
+                        "Valorisation matière/énergétique poussée et filières circulaires structurées",
+                    ],
+                    index=2,
+                    key=f"t1_qd1_{d['id']}",
+                )
+                qd_spec = st.selectbox(
+                    "2. Suivi des déchets spécifiques / dangereux / biodéchets :",
+                    [
+                        "Aucun suivi distinct des flux spécifiques",
+                        "Bordereaux / prestataires ponctuels sans consolidation",
+                        "Suivi régulier avec prestataires identifiés (ex. BSD / biodéchets)",
+                        "Traçabilité complète et réduction à la source documentée",
+                    ],
+                    index=2,
+                    key=f"t1_qd2_{d['id']}",
+                )
+            with qt2:
+                qf_bati = st.selectbox(
+                    "3. Politique immobilière & foncière (bâti / surfaces) :",
+                    [
+                        "Extensions ou surfaces neuves fréquentes avec faible optimisation",
+                        "Arbitrage mixte selon opportunités / contraintes d'activité",
+                        "Priorité donnée à l'occupation existante, la mutualisation ou la réhabilitation",
+                        "Sobriété foncière forte (réhabilitation / friches / aucun étalement)",
+                    ],
+                    index=2,
+                    key=f"t1_qf1_{d['id']}",
+                )
+                qf_trac = st.selectbox(
+                    "4. Niveau de justification disponible sur ces indicateurs :",
+                    [
+                        "Estimation orale / impression terrain sans document",
+                        "Quelques factures ou retours de prestataires épars",
+                        "Tableaux de suivi ou bilans prestataires consolidés",
+                    ],
+                    index=1,
+                    key=f"t1_qf2_{d['id']}",
+                )
+
+            scores_tri = [25.0, 48.0, 72.0, 90.0]
+            scores_spec = [25.0, 45.0, 70.0, 88.0]
+            idx_tri = ["Collecte mixte", "Tri de base", "Filières de tri", "Valorisation matière"]
+            i_t = next((i for i, k in enumerate(idx_tri) if k in qd_tri), 2)
+            idx_sp = ["Aucun suivi", "Bordereaux", "Suivi régulier", "Traçabilité complète"]
+            i_s = next((i for i, k in enumerate(idx_sp) if k in qd_spec), 2)
+            valo_est = float(round(0.60 * scores_tri[i_t] + 0.40 * scores_spec[i_s], 0))
+
+            scores_fonc = [30.0, 55.0, 78.0, 93.0]
+            idx_fn = ["Extensions", "Arbitrage mixte", "Priorité donnée", "Sobriété foncière"]
+            i_f = next((i for i, k in enumerate(idx_fn) if k in qf_bati), 2)
+            sob_est = float(scores_fonc[i_f])
+
+            st.write(f"**Estimation proposée :** Valorisation déchets = **{valo_est:.0f} %** | Sobriété foncière = **{sob_est:.0f} %**.")
+            if st.button("Appliquer ces estimations terrain aux curseurs", key=f"t1_bqterr_{d['id']}"):
+                d["taux_valorisation_dechets_pct"] = valo_est
+                d["sobriete_fonciere_pct"] = sob_est
+                if "Tableaux de suivi" not in qf_trac:
+                    d["preuves_validees"] = False
+                st.rerun()
 
         with st.expander("Où trouver les données (Dépenses vertes, Déchets, Sobriété foncière) ?"):
             st.markdown(
@@ -1344,7 +1403,7 @@ else:
             key=f"t2_src_{d['id']}",
         )
 
-        with st.expander("Questionnaire de qualification (si pas de rapport RSE / plan climat formalisé)", expanded=(d["source_objectif"] == SOURCES_OBJECTIF[-1])):
+        with st.expander("Questionnaire d'ambition (si pas de rapport RSE / plan climat formalisé)", expanded=(d["source_objectif"] == SOURCES_OBJECTIF[-1])):
             st.caption("Répondez à ces 4 questions pour estimer l'ambition affichée d'une structure sans document formel.")
             q1 = st.radio(
                 "1. Quel est le niveau d'engagement annoncé par la direction ?",
