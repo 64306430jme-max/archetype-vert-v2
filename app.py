@@ -1654,4 +1654,225 @@ else:
         )
         choix_r = ["Oui", "Partiel", "Non", "Non applicable"]
 
-        for k_reg,
+        for k_reg, meta in NORMES.items():
+            st.markdown("---")
+            rc1, rc2 = st.columns([2.2, 1.0])
+            with rc1:
+                st.markdown(f"**{meta['label']}**")
+                st.caption(f"Ce que recouvre cette norme : {meta['desc']}")
+            with rc2:
+                cur_v = str(d.get(k_reg, "Partiel"))
+                d[k_reg] = st.selectbox(
+                    "Statut de conformité",
+                    choix_r,
+                    index=choix_r.index(cur_v) if cur_v in choix_r else 1,
+                    key=f"t3_sr_{k_reg}_{d['id']}",
+                )
+
+            if d[k_reg] in ("Partiel", "Non"):
+                prev_m = d["reg_manquements"].get(k_reg, [])
+                d["reg_manquements"][k_reg] = st.multiselect(
+                    "Préciser ce qui n'est pas fait / les manquements constatés :",
+                    options=meta["manquements"],
+                    default=[m for m in prev_m if m in meta["manquements"]],
+                    key=f"t3_mq_{k_reg}_{d['id']}",
+                )
+                rk1, rk2, rk3 = st.columns(3)
+                rk1.error(f"**Risque juridique :** {meta['juridique']}")
+                rk2.warning(f"**Risque économique :** {meta['economique']}")
+                rk3.info(f"**Risque environnemental :** {meta['environnemental']}")
+            else:
+                d["reg_manquements"][k_reg] = []
+
+        st.markdown("---")
+        st.markdown("#### Synthèse réglementaire")
+        st.dataframe(pd.DataFrame(evaluer_dossier(d)["controles_reg"]), use_container_width=True)
+
+    with t4:
+        st.subheader("Paramètres de financement & Soutenabilité financière")
+        f1, f2, f3 = st.columns(3)
+        d["part_emprunt_pct"] = f1.slider("Part du CAPEX net financée par emprunt (%)", 0.0, 100.0, float(d["part_emprunt_pct"]), 5.0, key=f"t4_fe_{d['id']}")
+        d["duree_emprunt_ans"] = f2.number_input("Durée de l'emprunt (années)", 1, 25, int(d["duree_emprunt_ans"]), 1, key=f"t4_fd_{d['id']}")
+        d["taux_emprunt_pct"] = f3.number_input("Taux d'intérêt annuel (%)", 0.0, 12.0, float(d["taux_emprunt_pct"]), 0.25, key=f"t4_ft_{d['id']}")
+
+        with st.expander("Ajuster les seuils d'alerte de soutenabilité financière pour ce dossier"):
+            p_def = PROFILS_ENTITE[d["profil_entite"]]
+            sc1, sc2, sc3 = st.columns([1.2, 1.2, 0.8])
+            d["seuil_solde_annuel_ke"] = sc1.number_input(
+                "Seuil solde annuel phase emprunt (k€/an)",
+                min_value=-1000.0,
+                max_value=200.0,
+                value=float(d.get("seuil_solde_annuel_ke", p_def["seuil_solde_annuel_ke"])),
+                step=5.0,
+                key=f"t4_ssolde_{d['id']}",
+            )
+            d["seuil_effort_facture_pct"] = sc2.slider(
+                "Seuil effort annuel / facture énergie T0 (%)",
+                5.0,
+                120.0,
+                float(d.get("seuil_effort_facture_pct", p_def["seuil_effort_facture_pct"])),
+                5.0,
+                key=f"t4_seff_{d['id']}",
+            )
+            if sc3.button("Réinitialiser profil", key=f"t4_sreset_{d['id']}"):
+                d["seuil_solde_annuel_ke"] = float(p_def["seuil_solde_annuel_ke"])
+                d["seuil_effort_facture_pct"] = float(p_def["seuil_effort_facture_pct"])
+                st.rerun()
+
+        b = evaluer_dossier(d)
+        p_info = PROFILS_ENTITE[d["profil_entite"]]
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Note normative / 100", f"{b['score_pondere']:.1f} / 100", f"{b['ecart_seuil']:+.1f} pt vs 65")
+        k2.metric("Avis expert", b["statut"])
+        k3.metric("CAPEX net / Annuité emprunt", f"{b['capex_net']:.0f} k€", f"{b['annuite_ke']:.1f} k€/an sur {b['duree_emp']} ans")
+        k4.metric("Rythme réel vs SNBC", f"-{b['rythme_reel_annuel_pct']:.2f} %/an", f"Réf. SNBC : -{RYTHME_SNBC_ANNUEL_PCT:.1f} %/an")
+
+        s1, s2, s3, s4 = st.columns(4)
+        s1.metric("Économies / Flux exploitation", f"{b['flux_exploit_annuel_ke']:+.1f} k€/an", "Positif = gain annuel")
+        s2.metric("Solde annuel (phase emprunt)", f"{b['solde_annuel_emprunt_ke']:+.1f} k€/an", f"Seuil : {b['seuil_solde_ke']:+.0f} k€/an")
+        s3.metric("Effort annuel / Facture T0", f"{b['ratio_effort_facture_pct']:.1f} %", f"Seuil : {b['seuil_effort_pct']:.0f} %")
+        s4.metric("Point d'équilibre cumulé", b["annee_equilibre"], f"Solde fin : {b['solde_fin']:+.0f} k€")
+
+        if b["plafond_legal_actif"]:
+            st.error("Plafond légal activé (59/100 max) : au moins une obligation réglementaire applicable est en statut 'Non' dans l'onglet 3.")
+        else:
+            st.info(f"**Synthèse du calcul :** {b['explication_note']}")
+
+        # --- SUIVI MULTI-EXERCICES 100% NATIF (ZÉRO DATA_EDITOR) ---
+        st.markdown("---")
+        with st.expander("Suivi d'exécution multi-exercices (Réalisé N / N+1 / N+2 vs Projeté)", expanded=bool(d.get("suivi_actif", False))):
+            d["suivi_actif"] = st.checkbox(
+                "Activer le suivi multi-exercices pour comparer les réalisations à la trajectoire projetée",
+                value=bool(d.get("suivi_actif", False)),
+                key=f"t4_sact_{d['id']}",
+            )
+            if d["suivi_actif"]:
+                st.caption("Cochez les exercices déjà clôturés et saisissez les chiffres constatés :")
+                for j in range(3):
+                    row_s = d["suivi_3ans"][j]
+                    sc_a, sc_g, sc_e, sc_c = st.columns([1.1, 1.0, 1.0, 1.0])
+                    row_s["actif"] = sc_a.checkbox(row_s["Exercice"], value=bool(row_s["actif"]), key=f"t4_sa_{j}_{d['id']}")
+                    row_s["ges_t"] = sc_g.number_input(f"GES {row_s['Exercice']} (t/an)", min_value=0.0, value=float(row_s["ges_t"]), step=10.0, key=f"t4_sg_{j}_{d['id']}")
+                    row_s["energie_mwh"] = sc_e.number_input(f"Énergie {row_s['Exercice']} (MWh)", min_value=0.0, value=float(row_s["energie_mwh"]), step=25.0, key=f"t4_se_{j}_{d['id']}")
+                    row_s["capex_ke"] = sc_c.number_input(f"CAPEX {row_s['Exercice']} (k€)", min_value=0.0, value=float(row_s["capex_ke"]), step=10.0, key=f"t4_sc_{j}_{d['id']}")
+
+                b_suivi = evaluer_dossier(d)
+                if b_suivi["suivi_comparatif"]:
+                    st.markdown("**Comparatif Projeté vs Constaté par exercice**")
+                    st.dataframe(pd.DataFrame(b_suivi["suivi_comparatif"]), use_container_width=True)
+                    ms1, ms2, ms3 = st.columns(3)
+                    ms1.metric(f"Dernier exercice ({b_suivi['der_exercice']})", f"{b_suivi['der_ges_constate']:.1f} t/an")
+                    ms2.metric("Projeté correspondant", f"{b_suivi['der_ges_projete']:.1f} t/an")
+                    ms3.metric("Écart constaté", f"{b_suivi['der_ecart_ges']:+.1f} t/an", "Négatif = en avance / sur cible")
+                b = b_suivi
+
+        with st.expander("Référentiel pédagogique : sur quels critères les structures sont-elles notées ?", expanded=False):
+            ped1, ped2 = st.columns([1.15, 1.0])
+            with ped1:
+                st.markdown(
+                    "**Pourquoi la note n'est PAS calculée sur l'auto-objectif de l'entité :**\n"
+                    "Noter un acteur sur sa propre cible récompenserait une faible ambition. La grille Archétype Vert s'appuie sur **3 niveaux objectifs** :\n"
+                    "1. **Plancher légal incompressible (Verrou à 59/100) :** respect du Décret Tertiaire (-40 % en 2030), Audit énergie, BACS, DNSH et Budget Vert/CSRD/ESUS. Toute non-conformité ('Non') bloque l'avis positif.\n"
+                    "2. **Étalon scientifique universel (SNBC / SBTi -4,2 %/an) :** la performance carbone est mesurée face au rythme requis par les Accords de Paris (-4,2 %/an en absolu, inspiré d'ACT® ADEME).\n"
+                    "3. **Test de crédibilité managériale :** l'objectif affiché (ou estimé via le questionnaire) sert à détecter une *ambition sous-dimensionnée* (< SNBC) ou un *risque de greenwashing* (cible affichée non couverte par les décisions financées)."
+                )
+            with ped2:
+                st.markdown(f"**Acteur Étalon (90+/100) de votre catégorie :**\n\n*{p_info['etalon_nom']}*")
+                st.write(p_info["etalon_desc"])
+                df_pass = pd.DataFrame([
+                    {"Étape du barème": "Socle pondéré des 5 axes (30/25/20/15/10 %)", "Impact": f"{b['score_brut']:.1f}"},
+                    {"Étape du barème": f"Retenue Red Flags ({len(b['red_flags'])} x -9 pt)", "Impact": f"-{b['ret_rf']:.1f}"},
+                    {"Étape du barème": f"Retenue Vigilances ({len(b['vigilances'])} x -2 pt, max -12)", "Impact": f"-{b['ret_vig']:.1f}"},
+                    {"Étape du barème": "Retenue Preuves non auditées (-6 pt)", "Impact": f"-{b['ret_prv']:.1f}"},
+                    {"Étape du barème": "NOTE NORMATIVE FINALE" + (" (plafonnée)" if b["plafond_legal_actif"] else ""), "Impact": f"{b['score_pondere']:.1f} / 100"},
+                ])
+                st.dataframe(df_pass, use_container_width=True)
+
+        st.markdown("---")
+        st.subheader("Positionnement sur les 5 axes (sur 100 : T0 -> Projeté face à l'Étalon 90+)")
+        ax_left, ax_right = st.columns([1.05, 1.15])
+        with ax_left:
+            for ax in b["axes_5"]:
+                v0 = ax["T0 (/100)"]
+                vp = ax["Projeté (/100)"]
+                ve = ax["Étalon 90+ (/100)"]
+                st.markdown(
+                    f"**{ax['Axe']}**  \n"
+                    f"Actuel T0 : `{v0:.0f}/100` → **Projeté : `{vp:.0f}/100`** ({ax['Évolution']}) • *Étalon : `{ve:.0f}/100`*"
+                )
+                st.progress(int(min(100, max(0, round(vp)))))
+        with ax_right:
+            st.dataframe(pd.DataFrame(b["axes_5"]), use_container_width=True)
+
+        st.markdown("---")
+        df_traj_idx = b["df_traj"].set_index("Période")
+        g1, g2 = st.columns(2)
+        with g1:
+            st.subheader("Trajectoire Carbone face à la SNBC (tCO2e / an)")
+            cols_c = [
+                "Tendanciel (tCO2e)",
+                "Avec décisions (tCO2e)",
+                "Référentiel SNBC -4,2%/an (tCO2e)",
+                "Objectif déclaré (tCO2e)",
+            ]
+            if b["comp_active"]:
+                cols_c.append("Résiduel final (tCO2e)")
+            st.line_chart(df_traj_idx[cols_c])
+        with g2:
+            st.subheader("Trajectoire Économique (k€ : Emprunt vs Économies)")
+            st.line_chart(df_traj_idx[["Trésorerie cumulée (k€)", "Économies / Coûts (k€)", "Apport + Emprunt (k€)"]])
+
+        with st.expander("Voir le tableau chiffré année par année (Carbone, SNBC, Emprunt, Économies, Trésorerie)"):
+            st.dataframe(b["df_traj"], use_container_width=True)
+
+        st.markdown("---")
+        st.subheader("4 Conditions cumulatives de validation, Red Flags & Vigilances")
+        c_col1, c_col2 = st.columns(2)
+        with c_col1:
+            for c in b["conditions_liste"]:
+                st.markdown(f"- {'✅' if c['validee'] else '❌'} **{c['libelle']}** — {c['detail']}")
+        with c_col2:
+            if b["red_flags"]:
+                for rf in b["red_flags"]:
+                    st.error(f"Red Flag : {rf}")
+            else:
+                st.success("Aucun Red Flag bloquant détecté.")
+            for vg in b["vigilances"]:
+                st.warning(f"Vigilance : {vg}")
+
+        st.markdown("---")
+        st.subheader("Textes modifiables & Livrables comité")
+        if not str(d.get("diagnostic_editable") or "").strip():
+            d["diagnostic_editable"] = b["diag_defaut"]
+        if st.button("Régénérer le diagnostic", key=f"t4_rg_d_{d['id']}"):
+            d["diagnostic_editable"] = b["diag_defaut"]
+            st.rerun()
+        d["diagnostic_editable"] = st.text_area("1. Diagnostic environnemental, soutenabilité & suivi (modifiable)", value=str(d["diagnostic_editable"]), height=140, key=f"t4_ta_d_{d['id']}")
+
+        if not str(d.get("recommandations_editables") or "").strip():
+            d["recommandations_editables"] = b["recos_defaut"]
+        if st.button("Régénérer les recommandations & leviers", key=f"t4_rg_r_{d['id']}"):
+            d["recommandations_editables"] = b["recos_defaut"]
+            st.rerun()
+        d["recommandations_editables"] = st.text_area("2. Recommandations & leviers financiers (modifiable)", value=str(d["recommandations_editables"]), height=115, key=f"t4_ta_r_{d['id']}")
+
+        b_fin = evaluer_dossier(d)
+        if not str(d.get("avis_editable") or "").strip():
+            d["avis_editable"] = b_fin["avis_defaut"]
+        if st.button("Régénérer l'avis expert complet", key=f"t4_rg_a_{d['id']}"):
+            d["avis_editable"] = b_fin["avis_defaut"]
+            st.rerun()
+        d["avis_editable"] = st.text_area("3. Avis expert rédigé en amont du comité (modifiable)", value=str(d["avis_editable"]), height=200, key=f"t4_ta_a_{d['id']}")
+
+        b_exp = evaluer_dossier(d)
+        slug = d["nom_cible"].lower().replace(" ", "_")
+        ex1, ex2, ex3, ex4 = st.columns(4)
+        ex1.download_button("Télécharger l'avis (.md)", data=b_exp["avis_retenu"].encode("utf-8"), file_name=f"avis_{slug}.md", mime="text/markdown")
+        ex2.download_button("Exporter Excel (.xlsx)", data=build_excel_export(d, b_exp), file_name=f"archetype_vert_{slug}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        ex3.download_button("Télécharger TBI-RU (.html)", data=build_tbi_ru_html(d, b_exp).encode("utf-8"), file_name=f"TBI_RU_{slug}.html", mime="text/html")
+        if ex4.button("Sauvegarder dans Supabase", key=f"t4_sb_{d['id']}"):
+            if save_vert_to_supabase(sb_client, d, b_exp):
+                st.success("Dossier enregistré dans Supabase (archetype_vert).")
+            else:
+                st.warning("Supabase non configuré ou table absente : conservé en session locale.")
