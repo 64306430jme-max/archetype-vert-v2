@@ -17,28 +17,47 @@ except Exception:
 st.set_page_config(page_title="Archétype Vert — Trajectoire & Normes", layout="wide")
 
 NOM_SOLUTION = "Archétype Vert"
-SIGNATURE_SOLUTION = "Mesurer la trajectoire environnementale. Éclairer les arbitrages, normes et compensations."
+SIGNATURE_SOLUTION = "Mesurer la trajectoire environnementale face à la SNBC et aux normes. Éclairer les arbitrages."
 MENTION_IDENTITE = (
     "Archétype Vert — Audit environnemental rétrospectif, à date & prospectif "
-    "(Collectivités, Entreprises & ESS / Associations) • Avis expert en amont du comité."
+    "(Collectivités, Entreprises & ESS / Associations) • Référentiel SNBC (-4,2 %/an) & Conformité."
 )
 SEUIL_POSITIF = 65.0
+RYTHME_SNBC_ANNUEL_PCT = 4.2  # Étalon scientifique SBTi 1.5°C / SNBC (-4,2 % par an)
 
-PROFILS_ENTITE: Dict[str, Dict[str, str]] = {
+PROFILS_ENTITE: Dict[str, Dict[str, Any]] = {
     "Entreprise (PME / ETI)": {
         "code_naf_type": "25.11Z",
-        "leviers_fin": "CEE, Aides ADEME / Régions, Prêts verts Bpifrance / bancaires, éco-bonifications",
+        "leviers_fin": "CEE, Aides ADEME / Régions (Tremplin, Diag Décarbon'Action), Prêts verts Bpifrance / bancaires",
         "cadre_type": "Taxonomie UE / DNSH, CSRD / VSME, Décret tertiaire, Audit/SME énergie, BACS",
+        "etalon_nom": "Étalon PME/ETI vertueuse (réf. type Pocheco / Kersia — démarche ACT® ADEME)",
+        "etalon_desc": (
+            "Réduction GES >= 4,2 %/an validée (ACT® / SBTi), investissements d'écolonomie autofinancés par les économies "
+            "d'énergie/matières (ROI ~7 ans), toitures/bâti isolés, > 75 % de valorisation matière, 0 non-conformité réglementaire."
+        ),
+        "etalon_scores": [90.0, 88.0, 88.0, 95.0, 92.0],
     },
     "Collectivité territoriale": {
         "code_naf_type": "84.11Z",
-        "leviers_fin": "Fonds Vert, ADEME, CEE, Prêts verts Banque des Territoires, Budget Vert I4CE",
+        "leviers_fin": "Fonds Vert, ADEME, CEE, Prêts verts Banque des Territoires (Intracting), Budget Vert I4CE",
         "cadre_type": "SPASER / Budget Vert (I4CE), ZAN, Décret tertiaire (OPERAT), Décret BACS, Taxonomie / DNSH",
+        "etalon_nom": "Étalon Collectivité 5 étoiles ADEME (réf. type Rennes Métropole / Métropole de Lyon)",
+        "etalon_desc": (
+            "Label Territoire Engagé Transition Écologique 'Climat-Air-Énergie 5 étoiles' (> 75 % du potentiel d'actions audité), "
+            "-30 % à -40 % d'énergie sur le patrimoine public (OPERAT conforme), Budget Vert I4CE publié et SPASER actif."
+        ),
+        "etalon_scores": [90.0, 90.0, 85.0, 95.0, 92.0],
     },
     "Structure ESS / Association": {
         "code_naf_type": "88.99B",
         "leviers_fin": "Fonds Vert / ADEME, CEE, Quasi-fonds propres à impact / CDC, mécénat & aides territoriales",
         "cadre_type": "Critères ESUS, ODD prioritaires, Taxonomie / DNSH, Décret tertiaire & sobriété bâti",
+        "etalon_nom": "Étalon ESS à fort impact écologique (réf. type Réseau Envie / Enercoop)",
+        "etalon_desc": (
+            "Modèle nativement circulaire ou bas-carbone (> 80 % de réemploi / valorisation), sobriété foncière par réhabilitation "
+            "de friches/tiers-lieux, gouvernance ESUS documentée et reporting d'impact vérifié."
+        ),
+        "etalon_scores": [88.0, 86.0, 94.0, 92.0, 90.0],
     },
 }
 
@@ -287,8 +306,49 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             },
         },
         {
+            "id": "vert-etalon-pme",
+            "nom_cible": "[ÉTALON 90+] PME Écolonomie (réf. type Pocheco / Kersia)",
+            "profil_entite": "Entreprise (PME / ETI)",
+            "code_postal": "59000",
+            "code_naf": "17.23Z",
+            "methode_saisie": "1. Bilan GES existant (diagnostiqueur)",
+            "ges_retro_n3_t": 920.0,
+            "ges_retro_n1_t": 780.0,
+            "ges_brut_t0_t": 720.0,
+            "energie_t0_mwh": 1600.0,
+            "prix_energie_eur_mwh": 130.0,
+            "part_verte_depenses_pct": 78.0,
+            "dette_thermique_ke": 120.0,
+            "taux_valorisation_dechets_pct": 92.0,
+            "sobriete_fonciere_pct": 95.0,
+            "preuves_validees": True,
+            "horizon_ans": 7,
+            "part_emprunt_pct": 60.0,
+            "duree_emprunt_ans": 7,
+            "taux_emprunt_pct": 3.0,
+            "decisions_liste": [
+                {
+                    "nom": "Isolation toitures + récupération chaleur procédés + solaire",
+                    "type_decision": "Procédés, équipements énergétiques & GTB (paramétrique MWh)",
+                    "capex_brut_ke": 680.0,
+                    "cofinancements_verts_ke": 210.0,
+                    "opex_annuel_var_ke": -18.0,
+                    "ges_evites_projet_t": 245.0,
+                    "gain_energie_mwh": 640.0,
+                    "effet_rebond_pct": 5.0,
+                    "note": "Démarche ACT® ADEME alignée SBTi (-4,6 %/an) autofinancée à 7 ans.",
+                }
+            ],
+            "objectif_reduction_ges_pct": 32.0,
+            "reg_decret_tertiaire": "Oui",
+            "reg_audit_sme_energie": "Oui",
+            "reg_decret_bacs": "Oui",
+            "reg_taxonomie_dnsh": "Oui",
+            "reg_cadre_specifique": "Oui",
+        },
+        {
             "id": "vert-coll-mobilite",
-            "nom_cible": "Agglomération — Arbitrage Mobilité & Transition",
+            "nom_cible": "Agglomération — Arbitrage Mobilité & Patrimoine",
             "profil_entite": "Collectivité territoriale",
             "code_postal": "35000",
             "code_naf": "84.11Z",
@@ -299,10 +359,10 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "ges_brut_t0_t": 13200.0,
             "energie_t0_mwh": 26200.0,
             "prix_energie_eur_mwh": 135.0,
-            "part_verte_depenses_pct": 48.0,
-            "dette_thermique_ke": 3200.0,
-            "taux_valorisation_dechets_pct": 58.0,
-            "sobriete_fonciere_pct": 70.0,
+            "part_verte_depenses_pct": 55.0,
+            "dette_thermique_ke": 2400.0,
+            "taux_valorisation_dechets_pct": 64.0,
+            "sobriete_fonciere_pct": 76.0,
             "preuves_validees": True,
             "horizon_ans": 10,
             "part_emprunt_pct": 80.0,
@@ -310,20 +370,20 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "taux_emprunt_pct": 3.2,
             "decisions_liste": [
                 {
-                    "nom": "Réseau structurant de pistes cyclables & renouvellement flotte",
-                    "type_decision": "Mobilité douce / pistes cyclables / transports (forfait ajustable)",
-                    "capex_brut_ke": 4800.0,
-                    "cofinancements_verts_ke": 1900.0,
-                    "opex_annuel_var_ke": -80.0,
-                    "ges_evites_projet_t": 2400.0,
-                    "gain_energie_mwh": 1800.0,
-                    "effet_rebond_pct": 15.0,
-                    "note": "Report modal progressif et baisse carburants flotte municipale.",
+                    "nom": "Rénovation écoles/bâtiments publics + réseau cyclable structurant",
+                    "type_decision": "Rénovation énergétique patrimoine public / écoles (paramétrique m²)",
+                    "capex_brut_ke": 5600.0,
+                    "cofinancements_verts_ke": 2200.0,
+                    "opex_annuel_var_ke": -95.0,
+                    "ges_evites_projet_t": 4200.0,
+                    "gain_energie_mwh": 6800.0,
+                    "effet_rebond_pct": 10.0,
+                    "note": "Trajectoire inspirée des collectivités labellisées Climat-Air-Énergie.",
                 }
             ],
-            "objectif_reduction_ges_pct": 30.0,
+            "objectif_reduction_ges_pct": 40.0,
             "compensation_active": True,
-            "part_compensee_objectif_pct": 15.0,
+            "part_compensee_objectif_pct": 10.0,
             "reg_decret_tertiaire": "Oui",
             "reg_audit_sme_energie": "Oui",
             "reg_decret_bacs": "Partiel",
@@ -338,7 +398,7 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "nom_cible": "SCIC Tiers-Lieu & Réemploi Solidaire",
             "profil_entite": "Structure ESS / Association",
             "code_postal": "44000",
-            "code_naf": "68.20B",
+            "code_naf": "88.99B",
             "methode_saisie": "2. Import des comptes (CSV / Excel / FEC)",
             "ges_retro_n3_t": 480.0,
             "ges_retro_n1_t": 440.0,
@@ -346,15 +406,28 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "energie_t0_mwh": 840.0,
             "prix_energie_eur_mwh": 140.0,
             "part_verte_depenses_pct": 72.0,
-            "dette_thermique_ke": 680.0,
-            "taux_valorisation_dechets_pct": 82.0,
+            "dette_thermique_ke": 450.0,
+            "taux_valorisation_dechets_pct": 85.0,
             "sobriete_fonciere_pct": 95.0,
             "preuves_validees": True,
             "horizon_ans": 5,
+            "decisions_liste": [
+                {
+                    "nom": "Isolation tiers-lieu & électrification utilitaires collecte",
+                    "type_decision": "Sobriété & rénovation des locaux / tiers-lieu (paramétrique m²)",
+                    "capex_brut_ke": 160.0,
+                    "cofinancements_verts_ke": 65.0,
+                    "opex_annuel_var_ke": -5.0,
+                    "ges_evites_projet_t": 95.0,
+                    "gain_energie_mwh": 210.0,
+                    "effet_rebond_pct": 10.0,
+                    "note": "Alignement critères ESUS et référentiel type Envie / Enercoop.",
+                }
+            ],
             "objectif_reduction_ges_pct": 25.0,
             "reg_decret_tertiaire": "Oui",
             "reg_audit_sme_energie": "Non applicable",
-            "reg_decret_bacs": "Partiel",
+            "reg_decret_bacs": "Non applicable",
             "reg_taxonomie_dnsh": "Oui",
             "reg_cadre_specifique": "Oui",
         },
@@ -402,7 +475,7 @@ def save_vert_to_supabase(client: Any, dossier: Dict[str, Any], bilan: Dict[str,
 
 
 # =============================================================================
-# MOTEUR DE CALCULS, NOTATION & EXPORTS
+# MOTEUR DE CALCULS & NOTATION NORMATIVE (SNBC + PLANCHERS LÉGAUX)
 # =============================================================================
 def calculer_annuite_emprunt(capital_ke: float, taux_pct: float, duree_ans: int) -> float:
     if capital_ke <= 0 or duree_ans <= 0:
@@ -497,7 +570,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     gain_mwh = round(sum(float(x.get("gain_energie_mwh", 0.0)) * (1.0 - min(80.0, max(0.0, float(x.get("effet_rebond_pct", 0.0)))) / 100.0) for x in liste_dec), 1)
     opex_hors_en = round(sum(float(x.get("opex_annuel_var_ke", 0.0)) for x in liste_dec), 1)
     eco_energie_ke = round((gain_mwh * prix_mwh) / 1000.0, 1)
-    opex_total_var = round(opex_hors_en - eco_energie_ke, 1)  # négatif = économie nette
+    opex_total_var = round(opex_hors_en - eco_energie_ke, 1)
 
     part_emp = min(100.0, max(0.0, float(dossier.get("part_emprunt_pct", 70.0))))
     duree_emp = max(1, int(dossier.get("duree_emprunt_ans", 7)))
@@ -506,10 +579,18 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     apport_ke = round(capex_net - emprunt_ke, 1)
     annuite_ke = calculer_annuite_emprunt(emprunt_ke, taux_emp, duree_emp)
 
-    obj_pct = float(dossier.get("objectif_reduction_ges_pct", 30.0))
-    ges_cible_t = round(max(0.0, ges_t0 * (1.0 - obj_pct / 100.0)), 1)
+    # --- NIVEAU 2 : RÉFÉRENTIEL SCIENTIFIQUE SNBC / SBTi (-4,2 % / an) ---
+    cible_snbc_pct = round(min(90.0, RYTHME_SNBC_ANNUEL_PCT * horizon), 1)
+    ges_cible_snbc_t = round(max(0.0, ges_t0 * (1.0 - cible_snbc_pct / 100.0)), 1)
+
+    # --- NIVEAU 3 : OBJECTIF DÉCLARÉ PAR L'ACTEUR (TEST DE CRÉDIBILITÉ) ---
+    obj_declare_pct = float(dossier.get("objectif_reduction_ges_pct", 30.0))
+    ges_cible_declare_t = round(max(0.0, ges_t0 * (1.0 - obj_declare_pct / 100.0)), 1)
+
     ges_apres_dec_t = round(max(0.0, ges_t0 - ges_evites), 1)
     red_reelle_pct = round((ges_evites / ges_t0) * 100.0, 1) if ges_t0 > 0 else 0.0
+    rythme_reel_annuel_pct = round(red_reelle_pct / float(horizon), 2)
+    gain_energie_pct = round((gain_mwh / energie_t0) * 100.0, 1) if energie_t0 > 0 else 0.0
 
     prix_comp = max(0.0, float(dossier.get("cout_compensation_eur_t", 45.0)))
     tonnes_neutralite = ges_apres_dec_t
@@ -521,7 +602,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     cout_comp_ke = round((tonnes_comp * prix_comp) / 1000.0, 1)
     ges_residuel_t = round(max(0.0, ges_apres_dec_t - tonnes_comp), 1)
 
-    # Contrôle réglementaire
+    # --- NIVEAU 1 : CONTRÔLE DES PLANCHERS LÉGAUX INCOMPRESSIBLES ---
     red_flags: List[str] = []
     vigilances: List[str] = []
     controles_reg: List[Dict[str, str]] = []
@@ -534,12 +615,12 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         manqs_str = " ; ".join(manqs) if manqs else ("-" if etat in ("Oui", "Non applicable") else "À préciser")
         if etat == "Non":
             nb_non += 1
-            statut_r = "Non conforme"
-            red_flags.append(f"Non-conformité réglementaire : {meta['label']} ({manqs_str}).")
+            statut_r = "Non conforme (Plancher légal non atteint)"
+            red_flags.append(f"Infraction / Non-conformité légale : {meta['label']} ({manqs_str}).")
         elif etat == "Partiel":
             nb_part += 1
             statut_r = "Partiel / En cours"
-            vigilances.append(f"Conformité partielle : {meta['label']} — {manqs_str}.")
+            vigilances.append(f"Conformité partielle à régulariser : {meta['label']} — {manqs_str}.")
         elif etat == "Oui":
             statut_r = "Conforme"
         else:
@@ -554,87 +635,124 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
             "Risque économique": meta["economique"] if etat in ("Partiel", "Non") else "Sans objet",
         })
 
+    # Vérification croisée Décret Tertiaire vs économies d'énergie réelles
+    etat_tertiaire = str(dossier.get("reg_decret_tertiaire", "Partiel"))
+    cible_tertiaire_prorata = min(40.0, round(3.5 * horizon, 1))
+    if etat_tertiaire in ("Oui", "Partiel") and energie_t0 >= 400.0 and gain_energie_pct < (cible_tertiaire_prorata * 0.5):
+        vigilances.append(
+            f"Plancher Décret Tertiaire : gain énergétique projeté (-{gain_energie_pct:.1f} %) insuffisant pour sécuriser la trajectoire légale -40 % en 2030."
+        )
+
     dette_th = float(dossier.get("dette_thermique_ke", 0.0))
     part_verte = float(dossier.get("part_verte_depenses_pct", 0.0))
     if dette_th > 800.0 and part_verte < 40.0:
-        red_flags.append("Dette thermique importante sans part verte suffisante dans les investissements (< 40 %).")
-    if red_reelle_pct + 2.0 < obj_pct:
-        vigilances.append(f"Réduction réelle projetée ({red_reelle_pct:.1f} %) en retrait de l'objectif ({obj_pct:.0f} %).")
+        red_flags.append("Dette thermique lourde (> 800 k€) sans part verte d'investissement suffisante (< 40 %).")
+
+    # Test de crédibilité managériale (Niveau 3 : Objectif déclaré vs SNBC et vs Réel)
+    if obj_declare_pct + 3.0 < cible_snbc_pct:
+        vigilances.append(
+            f"Ambition déclarée sous-dimensionnée : l'objectif fixé par l'entité (-{obj_declare_pct:.0f} %) est inférieur à l'étalon scientifique SNBC (-{cible_snbc_pct:.1f} % sur {horizon} ans)."
+        )
+    if red_reelle_pct + 5.0 < obj_declare_pct:
+        vigilances.append(
+            f"Écart d'exécution (risque de greenwashing) : les décisions financées (-{red_reelle_pct:.1f} %) ne couvrent pas l'objectif affiché (-{obj_declare_pct:.0f} %)."
+        )
+
     if comp_active:
         if not bool(dossier.get("qualite_compensation_ok", True)):
-            red_flags.append("Compensation envisagée sans critères de qualité / additionnalité / traçabilité validés.")
-        if part_comp_pct > 25.0 and red_reelle_pct < 15.0:
-            red_flags.append(f"Recours excessif à la compensation ({part_comp_pct:.0f} %) avec faible réduction à la source ({red_reelle_pct:.1f} %).")
-        elif part_comp_pct > 15.0:
-            vigilances.append(f"Part de compensation significative ({part_comp_pct:.0f} %) : budget annuel de {cout_comp_ke:.1f} k€/an.")
+            red_flags.append("Compensation activée sans garantie d'additionnalité / Label Bas-Carbone.")
+        if part_comp_pct > 25.0 and red_reelle_pct < (cible_snbc_pct * 0.5):
+            red_flags.append(
+                f"Substitution abusive par la compensation ({part_comp_pct:.0f} %) alors que la réduction à la source (-{red_reelle_pct:.1f} %) est inférieure à la moitié de la cible SNBC."
+            )
 
     preuves_ok = bool(dossier.get("preuves_validees", False))
 
-    # 5 axes (T0 vs Projeté)
-    axe_carbone_t0 = max(25.0, min(85.0, 52.0 - var_retro_pct * 0.6))
-    axe_carbone_proj = max(25.0, min(95.0, axe_carbone_t0 + red_reelle_pct * 0.9 - (10.0 if comp_active and part_comp_pct > 25.0 and red_reelle_pct < 15.0 else 0.0)))
+    # --- CALCUL DES 5 AXES SUR DES RÉFÉRENTIELS OBJECTIFS (ET NON SUR L'AUTO-OBJECTIF) ---
+    # Axe 1 : Carbone & Trajectoire -> étalonné sur le rythme SNBC (-4,2 %/an)
+    axe_carbone_t0 = max(25.0, min(85.0, 55.0 - var_retro_pct * 1.2))
+    ratio_snbc = (rythme_reel_annuel_pct / RYTHME_SNBC_ANNUEL_PCT) if RYTHME_SNBC_ANNUEL_PCT > 0 else 0.0
+    # 0 %/an -> ~35/100 | 2,1 %/an (moitié SNBC) -> ~62/100 | 4,2 %/an (100% SNBC) -> 86/100 | >= 5 %/an -> 94/100
+    axe_carbone_proj = max(25.0, min(95.0, 35.0 + ratio_snbc * 51.0 - (var_retro_pct * 0.3 if var_retro_pct > 0 else -3.0)))
 
-    axe_energie_t0 = max(25.0, min(85.0, 58.0 + part_verte * 0.25 - (12.0 if dette_th > 1500.0 else (6.0 if dette_th > 600.0 else 0.0))))
-    gain_e_pct = (gain_mwh / energie_t0 * 100.0) if energie_t0 > 0 else 0.0
-    axe_energie_proj = max(25.0, min(95.0, axe_energie_t0 + gain_e_pct * 0.85))
+    # Axe 2 : Énergie & Bâti -> étalonné sur le Décret Tertiaire (-40 %), la part verte et la dette thermique
+    malus_dette = 15.0 if dette_th > 1500.0 else (7.0 if dette_th > 600.0 else 0.0)
+    axe_energie_t0 = max(25.0, min(85.0, 48.0 + part_verte * 0.35 - malus_dette))
+    axe_energie_proj = max(25.0, min(95.0, axe_energie_t0 + min(35.0, gain_energie_pct * 0.9)))
 
-    axe_ress_t0 = max(25.0, min(90.0, 0.5 * float(dossier.get("taux_valorisation_dechets_pct", 50.0)) + 0.35 * float(dossier.get("sobriete_fonciere_pct", 60.0)) + 10.0))
-    bonus_ress = 8.0 if any(k in str(x.get("type_decision", "")).lower() for x in liste_dec for k in ("circulaire", "réemploi", "foncier", "achats")) else 0.0
+    # Axe 3 : Ressources, Déchets & Foncier -> étalonné sur Loi AGEC (>= 70 % valo) et ZAN (sobriété foncière)
+    axe_ress_t0 = max(25.0, min(92.0, 0.50 * float(dossier.get("taux_valorisation_dechets_pct", 50.0)) + 0.40 * float(dossier.get("sobriete_fonciere_pct", 60.0)) + 5.0))
+    bonus_ress = 7.0 if any(k in str(x.get("type_decision", "")).lower() for x in liste_dec for k in ("circulaire", "réemploi", "foncier", "achats")) else 0.0
     axe_ress_proj = min(95.0, axe_ress_t0 + bonus_ress)
 
-    axe_normes_t0 = max(20.0, 90.0 - nb_non * 20.0 - nb_part * 8.0)
-    axe_normes_proj = min(95.0, axe_normes_t0 + (6.0 if len(liste_dec) > 0 and nb_non == 0 else 0.0))
+    # Axe 4 : Conformité aux normes obligatoires -> plancher légal strict
+    axe_normes_t0 = max(15.0, 90.0 - nb_non * 25.0 - nb_part * 9.0)
+    axe_normes_proj = min(95.0, axe_normes_t0 + (5.0 if len(liste_dec) > 0 and nb_non == 0 else 0.0))
 
-    axe_preuves_t0 = 82.0 if preuves_ok else 45.0
-    axe_preuves_proj = 85.0 if preuves_ok else 52.0
+    # Axe 5 : Preuves, Gouvernance & Fiabilité
+    axe_preuves_t0 = 85.0 if preuves_ok else 45.0
+    axe_preuves_proj = 90.0 if (preuves_ok and abs(red_reelle_pct - obj_declare_pct) <= 8.0) else (80.0 if preuves_ok else 50.0)
 
-    score_brut = round(min(94.0, max(35.0, (axe_carbone_proj + axe_energie_proj + axe_ress_proj + axe_normes_proj) / 4.0 + 4.0)), 1)
+    # Base pondérée sur les 4 piliers opérationnels + Preuves
+    score_brut = round(
+        0.30 * axe_carbone_proj
+        + 0.25 * axe_energie_proj
+        + 0.15 * axe_ress_proj
+        + 0.20 * axe_normes_proj
+        + 0.10 * axe_preuves_proj,
+        1,
+    )
+
     ret_rf = round(len(red_flags) * 9.0, 1)
     ret_vig = round(min(12.0, len(vigilances) * 2.0), 1)
-    ret_prv = 0.0 if preuves_ok else 8.0
+    ret_prv = 0.0 if preuves_ok else 6.0
     total_ret = round(ret_rf + ret_vig + ret_prv, 1)
-    score_pondere = round(max(0.0, min(100.0, score_brut - total_ret)), 1)
+
+    score_avant_plafond = round(max(0.0, min(100.0, score_brut - total_ret)), 1)
+    # VERROU LÉGAL : si au moins une norme obligatoire est en statut "Non", la note est plafonnée à 59/100 (sous le seuil positif de 65)
+    plafond_legal_actif = nb_non > 0
+    score_pondere = min(59.0, score_avant_plafond) if plafond_legal_actif else score_avant_plafond
     ecart_seuil = round(score_pondere - SEUIL_POSITIF, 1)
 
     explication_note = (
-        f"Base environnementale projetée {score_brut:.1f}/100 (moyenne des 4 axes opérationnels + 4 pt) "
-        f"- retenues ciblées {total_ret:.1f} pt (Red Flags : -{ret_rf:.1f}, vigilances : -{ret_vig:.1f}, "
-        f"preuves : -{ret_prv:.1f}) = {score_pondere:.1f}/100."
+        f"Socle normatif pondéré (30% Carbone SNBC, 25% Énergie/Tertiaire, 20% Normes, 15% Ressources/ZAN, 10% Preuves) = {score_brut:.1f}/100 "
+        f"- retenues risques ({total_ret:.1f} pt : Red Flags -{ret_rf:.1f}, Vigilances -{ret_vig:.1f}, Preuves -{ret_prv:.1f})"
+        + (" -> PLAFONNÉ À 59/100 pour non-conformité réglementaire bloquante." if plafond_legal_actif else f" = {score_pondere:.1f}/100.")
     )
 
     conditions_liste = [
         {
-            "libelle": f"Note globale pondérée >= {SEUIL_POSITIF:.0f}/100",
+            "libelle": f"Note globale normative >= {SEUIL_POSITIF:.0f}/100 (étalonnée SNBC -4,2 %/an)",
             "validee": score_pondere >= SEUIL_POSITIF,
-            "detail": f"{score_pondere:.1f}/100 ({ecart_seuil:+.1f} pt vs seuil)",
+            "detail": f"{score_pondere:.1f}/100 | Rythme réel : -{rythme_reel_annuel_pct:.2f} %/an (réf. SNBC : -{RYTHME_SNBC_ANNUEL_PCT:.1f} %/an)",
         },
         {
-            "libelle": "Absence de Red Flag environnemental ou réglementaire bloquant",
-            "validee": len(red_flags) == 0,
-            "detail": "Aucun Red Flag bloquant" if len(red_flags) == 0 else f"{len(red_flags)} Red Flag(s) détecté(s)",
+            "libelle": "Respect du plancher légal (0 norme obligatoire en statut 'Non' & 0 Red Flag)",
+            "validee": len(red_flags) == 0 and nb_non == 0,
+            "detail": "Planchers légaux respectés" if (len(red_flags) == 0 and nb_non == 0) else f"{nb_non} non-conformité(s) légale(s) / {len(red_flags)} Red Flag(s)",
         },
         {
-            "libelle": "Cohérence de la trajectoire, des décisions et de la compensation",
-            "validee": (not comp_active or part_comp_pct <= 25.0 or red_reelle_pct >= 15.0),
-            "detail": f"{len(liste_dec)} décision(s) | GES évités nets : {ges_evites:.1f} t/an ({red_reelle_pct:.1f} %)",
+            "libelle": "Crédibilité de la trajectoire et encadrement de la compensation",
+            "validee": (not comp_active or part_comp_pct <= 25.0 or red_reelle_pct >= cible_snbc_pct * 0.5),
+            "detail": f"Réduction source : -{red_reelle_pct:.1f} % vs SNBC -{cible_snbc_pct:.1f} % (objectif déclaré : -{obj_declare_pct:.0f} %)",
         },
         {
             "libelle": "Pièces justificatives environnementales & bilans validés",
             "validee": preuves_ok,
-            "detail": "Socle probant validé" if preuves_ok else "Données indicatives / à consolider",
+            "detail": "Socle probant validé" if preuves_ok else "Estimation indicative à auditer",
         },
     ]
 
     if all(c["validee"] for c in conditions_liste) and len(vigilances) <= 1:
         statut = "Positif"
-    elif score_pondere >= SEUIL_POSITIF and len(red_flags) == 0 and preuves_ok:
+    elif score_pondere >= SEUIL_POSITIF and len(red_flags) == 0 and nb_non == 0 and preuves_ok:
         statut = "Positif sous condition"
     elif score_pondere >= 45.0:
         statut = "Vigilance / À renforcer"
     else:
-        statut = "Défavorable / À revoir"
+        statut = "Défavorable / Non conforme"
 
-    # Trajectoire annuelle
+    # Trajectoire annuelle (incluant la courbe normative SNBC)
     rows_traj = []
     ges_n2 = round((ges_n3 + ges_n1) / 2.0, 1)
     for per, val in [("N-3", ges_n3), ("N-2", ges_n2), ("N-1", ges_n1), ("T0", ges_t0)]:
@@ -642,8 +760,9 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
             "Période": per,
             "Tendanciel (tCO2e)": round(val, 1),
             "Avec décisions (tCO2e)": round(val, 1),
+            "Référentiel SNBC -4,2%/an (tCO2e)": round(ges_t0, 1),
+            "Objectif déclaré (tCO2e)": round(ges_t0, 1),
             "Résiduel final (tCO2e)": round(val, 1),
-            "Objectif cible (tCO2e)": round(ges_t0, 1),
             "Apport + Emprunt (k€)": 0.0,
             "Économies / Coûts (k€)": 0.0,
             "Trésorerie cumulée (k€)": 0.0,
@@ -656,7 +775,8 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         g_dec = round(max(0.0, ges_t0 - ges_evites * frac), 1)
         c_y = round(g_dec * (part_comp_pct / 100.0), 1) if comp_active else 0.0
         g_res = round(max(0.0, g_dec - c_y), 1)
-        g_obj = round(ges_t0 - (ges_t0 - ges_cible_t) * (y / float(horizon)), 1)
+        g_snbc = round(max(0.0, ges_t0 * (1.0 - (RYTHME_SNBC_ANNUEL_PCT * y) / 100.0)), 1)
+        g_obj = round(ges_t0 - (ges_t0 - ges_cible_declare_t) * (y / float(horizon)), 1)
 
         sortie_inv = round((apport_ke if y == 1 else 0.0) + (annuite_ke if y <= duree_emp else 0.0), 1)
         cout_c_y = round((c_y * prix_comp) / 1000.0, 1) if comp_active else 0.0
@@ -667,8 +787,9 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
             "Période": f"T+{y}",
             "Tendanciel (tCO2e)": round(ges_t0, 1),
             "Avec décisions (tCO2e)": g_dec,
+            "Référentiel SNBC -4,2%/an (tCO2e)": g_snbc,
+            "Objectif déclaré (tCO2e)": g_obj,
             "Résiduel final (tCO2e)": g_res,
-            "Objectif cible (tCO2e)": g_obj,
             "Apport + Emprunt (k€)": sortie_inv,
             "Économies / Coûts (k€)": flux_exp,
             "Trésorerie cumulée (k€)": solde_cum,
@@ -676,58 +797,98 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     df_traj = pd.DataFrame(rows_traj)
 
-    # Textes par défaut
     profil = dossier["profil_entite"]
     p_info = PROFILS_ENTITE[profil]
+    etalon_vals = p_info["etalon_scores"]
+
+    axes_5 = [
+        {
+            "Axe": "1. Carbone & Trajectoire (poids 30 %)",
+            "Critère d'évaluation": f"Rythme annuel face à la SNBC (-{RYTHME_SNBC_ANNUEL_PCT}%/an)",
+            "T0 (/100)": round(axe_carbone_t0, 1),
+            "Projeté (/100)": round(axe_carbone_proj, 1),
+            "Évolution": f"{axe_carbone_proj - axe_carbone_t0:+.1f} pt",
+            "Étalon 90+ (/100)": etalon_vals[0],
+        },
+        {
+            "Axe": "2. Énergie & Bâti (poids 25 %)",
+            "Critère d'évaluation": "Cible Décret Tertiaire (-40 %), part verte & dette thermique",
+            "T0 (/100)": round(axe_energie_t0, 1),
+            "Projeté (/100)": round(axe_energie_proj, 1),
+            "Évolution": f"{axe_energie_proj - axe_energie_t0:+.1f} pt",
+            "Étalon 90+ (/100)": etalon_vals[1],
+        },
+        {
+            "Axe": "3. Conformité légale (poids 20 %)",
+            "Critère d'évaluation": "Respect strict OPERAT, Audit énergie, BACS, DNSH & Budget Vert",
+            "T0 (/100)": round(axe_normes_t0, 1),
+            "Projeté (/100)": round(axe_normes_proj, 1),
+            "Évolution": f"{axe_normes_proj - axe_normes_t0:+.1f} pt",
+            "Étalon 90+ (/100)": etalon_vals[3],
+        },
+        {
+            "Axe": "4. Ressources & Foncier (poids 15 %)",
+            "Critère d'évaluation": "Valorisation matière (Loi AGEC >= 70 %) & sobriété foncière (ZAN)",
+            "T0 (/100)": round(axe_ress_t0, 1),
+            "Projeté (/100)": round(axe_ress_proj, 1),
+            "Évolution": f"{axe_ress_proj - axe_ress_t0:+.1f} pt",
+            "Étalon 90+ (/100)": etalon_vals[2],
+        },
+        {
+            "Axe": "5. Preuves & Crédibilité (poids 10 %)",
+            "Critère d'évaluation": "Bilans audités & cohérence entre objectif affiché et actions financées",
+            "T0 (/100)": round(axe_preuves_t0, 1),
+            "Projeté (/100)": round(axe_preuves_proj, 1),
+            "Évolution": f"{axe_preuves_proj - axe_preuves_t0:+.1f} pt",
+            "Étalon 90+ (/100)": etalon_vals[4],
+        },
+    ]
+
     comp_txt = (
         f"Compensation active ({part_comp_pct:.0f} % -> {tonnes_comp:.1f} t/an, coût {cout_comp_ke:.1f} k€/an, résiduel final {ges_residuel_t:.1f} t/an)."
         if comp_active
-        else f"Aucune compensation activée (pour viser la neutralité carbone : {tonnes_neutralite:.1f} t/an à compenser, soit ~{cout_neutralite_ke:.1f} k€/an)."
+        else f"Aucune compensation activée (reste pour neutralité carbone : {tonnes_neutralite:.1f} t/an, soit ~{cout_neutralite_ke:.1f} k€/an)."
     )
 
     diag_defaut = (
         f"- Profil : {profil} (NAF {dossier.get('code_naf', '')} • CP {dossier.get('code_postal', '')}).\n"
-        f"- Historique & T0 : évolution rétrospective GES de {var_retro_pct:+.1f} %, émissions brutes T0 de {ges_t0:.0f} tCO2e/an, énergie T0 de {energie_t0:.0f} MWh/an (facture ~{facture_t0_ke:.0f} k€/an), dette thermique {dette_th:.0f} k€.\n"
-        f"- Projection ({horizon} ans, {len(liste_dec)} décision(s)) : CAPEX net {capex_net:.0f} k€ (apport {apport_ke:.0f} k€, emprunt {emprunt_ke:.0f} k€ soit {annuite_ke:.1f} k€/an sur {duree_emp} ans), GES évités nets {ges_evites:.1f} tCO2e/an (-{red_reelle_pct:.1f} % vs cible -{obj_pct:.0f} %), variation nette OPEX {opex_total_var:+.1f} k€/an, trésorerie cumulée à T+{horizon} : {solde_cum:+.1f} k€.\n"
+        f"- État initial (T0) : {ges_t0:.0f} tCO2e/an (évolution rétrospective {var_retro_pct:+.1f} %), énergie {energie_t0:.0f} MWh/an (~{facture_t0_ke:.0f} k€/an), dette thermique {dette_th:.0f} k€.\n"
+        f"- Positionnement face au référentiel SNBC ({horizon} ans) : réduction réelle projetée de -{red_reelle_pct:.1f} % (soit -{rythme_reel_annuel_pct:.2f} %/an) face à l'exigence scientifique SNBC de -{cible_snbc_pct:.1f} % (-4,2 %/an) et à l'objectif déclaré par l'entité de -{obj_declare_pct:.0f} %.\n"
+        f"- Équation économique : CAPEX net {capex_net:.0f} k€ (apport {apport_ke:.0f} k€, emprunt {emprunt_ke:.0f} k€ soit {annuite_ke:.1f} k€/an sur {duree_emp} ans), variation nette OPEX {opex_total_var:+.1f} k€/an, trésorerie cumulée à T+{horizon} : {solde_cum:+.1f} k€.\n"
         f"- Neutralité & Compensation : {comp_txt}"
     )
 
     recos_defaut = (
-        f"- [Réduction avant compensation] Prioriser la sobriété et l'efficacité énergétique/opérationnelle avant toute compensation.\n"
-        f"- [Leviers financiers mobilisables] {p_info['leviers_fin']}.\n"
-        f"- [Conformité & preuves] Sécuriser les justificatifs et lever les manquements sur : {p_info['cadre_type']}."
+        f"- [Plancher réglementaire] Lever en priorité toute non-conformité légale sur : {p_info['cadre_type']}.\n"
+        f"- [Alignement SNBC & Best-in-Class] Viser le standard '{p_info['etalon_nom']}' en renforçant la réduction à la source avant toute compensation.\n"
+        f"- [Ingénierie financière] Mobiliser {p_info['leviers_fin']} pour couvrir les annuités d'emprunt par les économies d'énergie."
     )
 
     diag_ret = str(dossier.get("diagnostic_editable") or "").strip() or diag_defaut
     recos_ret = str(dossier.get("recommandations_editables") or "").strip() or recos_defaut
-    rf_txt = " ; ".join(red_flags) if red_flags else "Aucun Red Flag automatique."
-    vig_txt = " ; ".join(vigilances) if vigilances else "Points de vigilance contenus."
+    rf_txt = " ; ".join(red_flags) if red_flags else "Aucun Red Flag bloquant."
+    vig_txt = " ; ".join(vigilances) if vigilances else "Aucune vigilance majeure."
 
     avis_defaut = (
         f"{NOM_SOLUTION} — AVIS EXPERT ENVIRONNEMENTAL (EN AMONT DU COMITÉ)\n"
         f"Dossier : {dossier['nom_cible']} — Profil : {profil} (NAF {dossier['code_naf']})\n"
-        f"Orientation d'avis expert : « {statut} » — Note pondérée : {score_pondere:.1f}/100 ({ecart_seuil:+.1f} pt vs seuil 65/100).\n"
-        f"Méthode de notation : {explication_note}\n\n"
-        f"1. Diagnostic environnemental, décisions et trajectoire :\n{diag_ret}\n\n"
-        f"2. Red Flags relevés : {rf_txt}\n"
-        f"3. Points de vigilance : {vig_txt}\n\n"
-        f"4. Recommandations et leviers :\n{recos_ret}\n\n"
+        f"Orientation d'avis expert : « {statut} » — Note normative : {score_pondere:.1f}/100 ({ecart_seuil:+.1f} pt vs seuil 65/100).\n"
+        f"Règle d'évaluation : {explication_note}\n\n"
+        f"1. Diagnostic & positionnement face à la SNBC :\n{diag_ret}\n\n"
+        f"2. Red Flags (planchers légaux / risques bloquants) : {rf_txt}\n"
+        f"3. Points de vigilance & crédibilité de l'objectif : {vig_txt}\n\n"
+        f"4. Recommandations & leviers financiers :\n{recos_ret}\n\n"
         f"{MENTION_IDENTITE}"
     )
     avis_ret = str(dossier.get("avis_editable") or "").strip() or avis_defaut
-
-    axes_5 = [
-        {"Axe": "1. Carbone & Trajectoire", "Situation actuelle T0 (/100)": round(axe_carbone_t0, 1), "Situation projetée (/100)": round(axe_carbone_proj, 1)},
-        {"Axe": "2. Énergie & Bâti", "Situation actuelle T0 (/100)": round(axe_energie_t0, 1), "Situation projetée (/100)": round(axe_energie_proj, 1)},
-        {"Axe": "3. Ressources & Déchets", "Situation actuelle T0 (/100)": round(axe_ress_t0, 1), "Situation projetée (/100)": round(axe_ress_proj, 1)},
-        {"Axe": "4. Conformité normes", "Situation actuelle T0 (/100)": round(axe_normes_t0, 1), "Situation projetée (/100)": round(axe_normes_proj, 1)},
-        {"Axe": "5. Preuves & Fiabilité", "Situation actuelle T0 (/100)": round(axe_preuves_t0, 1), "Situation projetée (/100)": round(axe_preuves_proj, 1)},
-    ]
 
     return {
         "ges_t0": ges_t0,
         "ges_evites": ges_evites,
         "red_reelle_pct": red_reelle_pct,
+        "rythme_reel_annuel_pct": rythme_reel_annuel_pct,
+        "cible_snbc_pct": cible_snbc_pct,
+        "obj_declare_pct": obj_declare_pct,
         "tonnes_neutralite": tonnes_neutralite,
         "cout_neutralite_ke": cout_neutralite_ke,
         "capex_net": capex_net,
@@ -738,6 +899,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         "opex_total_var": opex_total_var,
         "solde_fin": solde_cum,
         "comp_active": comp_active,
+        "plafond_legal_actif": plafond_legal_actif,
         "score_brut": score_brut,
         "ret_rf": ret_rf,
         "ret_vig": ret_vig,
@@ -768,10 +930,13 @@ def build_excel_export(dossier: Dict[str, Any], b: Dict[str, Any]) -> bytes:
         "Profil": dossier["profil_entite"],
         "Code NAF": dossier["code_naf"],
         "Code Postal": dossier["code_postal"],
-        "Note pondérée (/100)": b["score_pondere"],
+        "Note normative (/100)": b["score_pondere"],
         "Avis expert": b["statut"],
         "GES T0 (t/an)": b["ges_t0"],
         "GES évités nets (t/an)": b["ges_evites"],
+        "Réduction réelle (%)": b["red_reelle_pct"],
+        "Cible scientifique SNBC (%)": b["cible_snbc_pct"],
+        "Objectif déclaré (%)": b["obj_declare_pct"],
         "Reste neutralité (t/an)": b["tonnes_neutralite"],
         "CAPEX net (k€)": b["capex_net"],
         "Annuité emprunt (k€/an)": b["annuite_ke"],
@@ -783,40 +948,22 @@ def build_excel_export(dossier: Dict[str, Any], b: Dict[str, Any]) -> bytes:
         b["df_traj"].to_excel(writer, sheet_name="Trajectoire_Annuelle", index=False)
         df_dec.to_excel(writer, sheet_name="Decisions", index=False)
         pd.DataFrame(b["controles_reg"]).to_excel(writer, sheet_name="Risques_Reglementaires", index=False)
-        pd.DataFrame(b["axes_5"]).to_excel(writer, sheet_name="5_Axes_Scores", index=False)
+        pd.DataFrame(b["axes_5"]).to_excel(writer, sheet_name="5_Axes_Etalon", index=False)
     buf.seek(0)
     return buf.getvalue()
 
 
 def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
-    """Génère le rapport HTML autonome prêt à imprimer en A4 PDF (utilisé uniquement pour le bouton Télécharger)."""
     nom = html.escape(dossier["nom_cible"])
     profil = html.escape(dossier["profil_entite"])
+    p_info = PROFILS_ENTITE[dossier["profil_entite"]]
 
-    # Radar vectoriel léger inclus uniquement dans le fichier HTML téléchargeable
-    cx, cy, r_max, n = 210, 155, 85, 5
-    pts_t0, pts_pr, grid_svg = [], [], []
-    for rf in (0.25, 0.5, 0.75, 1.0):
-        ring = " ".join(
-            f"{cx + r_max * rf * math.cos(-math.pi/2 + 2*math.pi*i/n):.1f},{cy + r_max * rf * math.sin(-math.pi/2 + 2*math.pi*i/n):.1f}"
-            for i in range(n)
-        )
-        grid_svg.append(f'<polygon points="{ring}" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>')
-    for i, ax in enumerate(b["axes_5"]):
-        ang = -math.pi / 2 + 2 * math.pi * i / n
-        v0, vp = ax["Situation actuelle T0 (/100)"], ax["Situation projetée (/100)"]
-        pts_t0.append(f"{cx + (v0/100.0)*r_max*math.cos(ang):.1f},{cy + (v0/100.0)*r_max*math.sin(ang):.1f}")
-        pts_pr.append(f"{cx + (vp/100.0)*r_max*math.cos(ang):.1f},{cy + (vp/100.0)*r_max*math.sin(ang):.1f}")
-        lx, ly = cx + (r_max + 20) * math.cos(ang), cy + (r_max + 20) * math.sin(ang)
-        grid_svg.append(f'<text x="{lx:.1f}" y="{ly:.1f}" font-size="9.5" text-anchor="middle" fill="#0f172a">{html.escape(ax["Axe"])} ({v0:.0f}->{vp:.0f})</text>')
-    radar_svg = (
-        f'<svg viewBox="0 0 420 305" width="100%" height="260" xmlns="http://www.w3.org/2000/svg">'
-        f'{"".join(grid_svg)}'
-        f'<polygon points="{" ".join(pts_t0)}" fill="rgba(100,116,139,0.15)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>'
-        f'<polygon points="{" ".join(pts_pr)}" fill="rgba(29,78,216,0.22)" stroke="#1d4ed8" stroke-width="2.2"/>'
-        f'</svg>'
+    rows_axes = "".join(
+        f"<tr><td><strong>{html.escape(ax['Axe'])}</strong><br><span style='color:#64748b;font-size:9.5px;'>{html.escape(ax['Critère d\'évaluation'])}</span></td>"
+        f"<td>{ax['T0 (/100)']:.1f}</td><td><strong>{ax['Projeté (/100)']:.1f}</strong> ({html.escape(ax['Évolution'])})</td>"
+        f"<td>{ax['Étalon 90+ (/100)']:.0f}</td></tr>"
+        for ax in b["axes_5"]
     )
-
     conds_html = "".join(
         f"<li><strong>{'[OK]' if c['validee'] else '[NON]'} {html.escape(c['libelle'])}</strong> — {html.escape(c['detail'])}</li>"
         for c in b["conditions_liste"]
@@ -836,7 +983,6 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
   @page {{ size: A4; margin: 12mm; }}
   body {{ font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 18px; font-size: 11px; line-height: 1.4; }}
   .hdr {{ display: flex; justify-content: space-between; align-items: center; background: #1e3a8a; color: #fff; padding: 14px 18px; border-radius: 8px; margin-bottom: 12px; }}
-  .grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }}
   .box {{ border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #f8fafc; margin-bottom: 10px; }}
   h2 {{ margin: 0 0 6px 0; font-size: 12px; color: #1e3a8a; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 10px; background: #fff; }}
@@ -845,9 +991,9 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
 </style></head><body>
   <div class="hdr">
     <div>
-      <div style="font-size:10px;color:#bfdbfe;text-transform:uppercase;">{html.escape(NOM_SOLUTION)} • RAPPORT TBI-RU</div>
+      <div style="font-size:10px;color:#bfdbfe;text-transform:uppercase;">{html.escape(NOM_SOLUTION)} • RAPPORT TBI-RU (RÉFÉRENTIEL SNBC &amp; CONFORMITÉ)</div>
       <div style="font-size:18px;font-weight:800;margin:3px 0;">{nom} ({profil})</div>
-      <div style="color:#dbeafe;">NAF : {html.escape(dossier['code_naf'])} • CP : {html.escape(dossier['code_postal'])} • GES évités : {b['ges_evites']:.1f} t/an • CAPEX net : {b['capex_net']:.0f} k€</div>
+      <div style="color:#dbeafe;">Réduction réelle : -{b['red_reelle_pct']:.1f}% vs SNBC -{b['cible_snbc_pct']:.1f}% • CAPEX net : {b['capex_net']:.0f} k€</div>
     </div>
     <div style="text-align:right;">
       <div style="font-size:22px;font-weight:800;">{b['score_pondere']:.1f} / 100</div>
@@ -855,13 +1001,15 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
       <div style="font-weight:700;">Avis : {html.escape(b['statut'])}</div>
     </div>
   </div>
-  <div class="box"><strong>Décomposition de la note :</strong> {html.escape(b['explication_note'])}</div>
-  <div class="grid">
-    <div class="box"><h2>5 Axes (T0 vs Projeté)</h2>{radar_svg}</div>
-    <div class="box"><h2>4 Conditions cumulatives</h2><ul>{conds_html}</ul></div>
-  </div>
+  <div class="box"><strong>Méthodologie normative (3 niveaux) :</strong> {html.escape(b['explication_note'])}<br>
+  <em>Référence Étalon 90+ du profil : {html.escape(p_info['etalon_nom'])}</em></div>
   <div class="box" style="background:#fff;">
-    <h2>Contrôle réglementaire &amp; risques</h2>
+    <h2>Scores sur les 5 axes (T0 vs Projeté vs Étalon 90+)</h2>
+    <table><thead><tr><th>Axe &amp; Critère</th><th>T0 (/100)</th><th>Projeté (/100)</th><th>Étalon 90+</th></tr></thead><tbody>{rows_axes}</tbody></table>
+  </div>
+  <div class="box"><h2>4 Conditions cumulatives de validation</h2><ul>{conds_html}</ul></div>
+  <div class="box" style="background:#fff;">
+    <h2>Planchers légaux &amp; risques réglementaires</h2>
     <table><thead><tr><th>Exigence</th><th>Statut</th><th>Manquements</th><th>Risque juridique</th></tr></thead><tbody>{rows_reg}</tbody></table>
   </div>
   <div class="box" style="background:#fff;"><h2>Avis expert rédigé</h2><div>{avis_html}</div></div>
@@ -922,8 +1070,8 @@ st.sidebar.caption(MENTION_IDENTITE)
 # VUE PORTEFEUILLE MULTI-PROFILS
 # =============================================================================
 if vue_active == "Portefeuille multi-profils":
-    st.title(f"{NOM_SOLUTION} — Portefeuille multi-profils")
-    st.caption(SIGNATURE_SOLUTION)
+    st.title(f"{NOM_SOLUTION} — Portefeuille & Dossier Étalon")
+    st.caption("Comparaison des dossiers audités sur la même grille normative (SNBC -4,2 %/an & planchers légaux).")
     rows_pf = []
     for i, item in enumerate(st.session_state.dossiers_vert):
         ds = sanitize_dossier(item, i + 1)
@@ -931,15 +1079,12 @@ if vue_active == "Portefeuille multi-profils":
         rows_pf.append({
             "Dossier": ds["nom_cible"],
             "Profil": ds["profil_entite"],
-            "NAF": ds["code_naf"],
-            "CP": ds["code_postal"],
-            "Décisions": len(ds["decisions_liste"]),
             "GES T0 (t/an)": ev["ges_t0"],
-            "GES évités (t/an)": ev["ges_evites"],
-            "Reste neutralité (t/an)": ev["tonnes_neutralite"],
+            "Réduction réelle (%)": f"-{ev['red_reelle_pct']:.1f} %",
+            "Cible SNBC (%)": f"-{ev['cible_snbc_pct']:.1f} %",
             "CAPEX net (k€)": ev["capex_net"],
             "Red Flags": len(ev["red_flags"]),
-            "Note pondérée (/100)": ev["score_pondere"],
+            "Note normative (/100)": ev["score_pondere"],
             "Avis expert": ev["statut"],
         })
     st.dataframe(pd.DataFrame(rows_pf), use_container_width=True)
@@ -953,13 +1098,12 @@ else:
     st.session_state.dossiers_vert[idx_d] = d
     bilan_top = evaluer_dossier(d)
 
-    # En-tête natif permanent (remplace le bandeau HTML complexe sans risque de crash)
     top_l, top_r1, top_r2 = st.columns([2.2, 0.9, 0.9])
     with top_l:
         st.title(f"{d['nom_cible']}")
-        st.caption(f"**{d['profil_entite']}** • NAF : **{d['code_naf']}** • CP : **{d['code_postal']}** • Seuil positif : **65/100**")
+        st.caption(f"**{d['profil_entite']}** • NAF : **{d['code_naf']}** • CP : **{d['code_postal']}** • Étalon : **SNBC (-4,2 %/an) & Conformité**")
     with top_r1:
-        st.metric("Note globale pondérée", f"{bilan_top['score_pondere']:.1f} / 100", f"{bilan_top['ecart_seuil']:+.1f} pt vs 65")
+        st.metric("Note normative / 100", f"{bilan_top['score_pondere']:.1f} / 100", f"{bilan_top['ecart_seuil']:+.1f} pt vs 65")
     with top_r2:
         st.metric("Avis expert (amont comité)", bilan_top["statut"])
 
@@ -968,8 +1112,8 @@ else:
     t1, t2, t3, t4 = st.tabs([
         "1. Données, Comptes & 3 Horizons",
         "2. Décisions Paramétriques & Neutralité",
-        "3. Normes & Risques Réglementaires",
-        "4. Trajectoires, 5 Axes, Note & Avis",
+        "3. Normes & Planchers Légaux",
+        "4. Trajectoires, Grille de Notation & Avis",
     ])
 
     # -------------------------------------------------------------------------
@@ -978,10 +1122,10 @@ else:
     with t1:
         id1, id2, id3, id4 = st.columns([1.4, 0.7, 0.7, 0.9])
         profils_keys = list(PROFILS_ENTITE.keys())
-        d["profil_entite"] = id1.selectbox("Profil d'entité", profils_keys, index=profils_keys.index(d["profil_entite"]))
-        d["code_naf"] = id2.text_input("Code NAF", value=str(d["code_naf"]))
-        d["code_postal"] = id3.text_input("Code postal", value=str(d["code_postal"]))
-        d["preuves_validees"] = id4.checkbox("Preuves / bilans validés", value=bool(d["preuves_validees"]))
+        d["profil_entite"] = id1.selectbox("Profil d'entité", profils_keys, index=profils_keys.index(d["profil_entite"]), key=f"t1_prof_{d['id']}")
+        d["code_naf"] = id2.text_input("Code NAF", value=str(d["code_naf"]), key=f"t1_naf_{d['id']}")
+        d["code_postal"] = id3.text_input("Code postal", value=str(d["code_postal"]), key=f"t1_cp_{d['id']}")
+        d["preuves_validees"] = id4.checkbox("Preuves / bilans validés", value=bool(d["preuves_validees"]), key=f"t1_prv_{d['id']}")
 
         methodes = [
             "1. Bilan GES existant (diagnostiqueur)",
@@ -989,12 +1133,12 @@ else:
             "3. Estimation à partir des factures / données d'activité",
         ]
         cur_m = d.get("methode_saisie", methodes[2])
-        d["methode_saisie"] = st.radio("Méthode d'alimentation du dossier :", methodes, index=methodes.index(cur_m) if cur_m in methodes else 2, horizontal=True)
+        d["methode_saisie"] = st.radio("Méthode d'alimentation du dossier :", methodes, index=methodes.index(cur_m) if cur_m in methodes else 2, horizontal=True, key=f"t1_meth_{d['id']}")
 
         if d["methode_saisie"] == methodes[1]:
             st.markdown("#### Import de votre balance comptable ou FEC (.csv / .xlsx)")
-            up_file = st.file_uploader("Télécharger un fichier comptable", type=["csv", "xlsx", "xls"], key=f"up_{d['id']}")
-            d["taux_evol_activite_pct"] = st.slider("Évolution annuelle de l'activité sur 3 ans (%) — pour reconstituer le rétrospectif", -15.0, 20.0, float(d["taux_evol_activite_pct"]), 1.0, key=f"evc_{d['id']}")
+            up_file = st.file_uploader("Télécharger un fichier comptable", type=["csv", "xlsx", "xls"], key=f"t1_up_{d['id']}")
+            d["taux_evol_activite_pct"] = st.slider("Évolution annuelle de l'activité sur 3 ans (%) — pour reconstituer le rétrospectif", -15.0, 20.0, float(d["taux_evol_activite_pct"]), 1.0, key=f"t1_evc_{d['id']}")
             if up_file is not None:
                 df_res, total_ges_fec, err_msg = analyser_fichier_comptable(up_file)
                 if err_msg:
@@ -1002,7 +1146,7 @@ else:
                 elif df_res is not None:
                     st.dataframe(df_res, use_container_width=True)
                     st.success(f"Estimation comptable calculée : {total_ges_fec:.1f} tCO2e / an.")
-                    if st.button("Appliquer aux 3 horizons (comptabilité)", key=f"btn_fec_{d['id']}"):
+                    if st.button("Appliquer aux 3 horizons (comptabilité)", key=f"t1_bfec_{d['id']}"):
                         d["ges_brut_t0_t"] = total_ges_fec
                         ev = d["taux_evol_activite_pct"]
                         f_n1 = 1.0 / (1.0 + ev / 100.0) if (1.0 + ev / 100.0) > 0.2 else 1.0
@@ -1015,23 +1159,23 @@ else:
             st.markdown("#### Estimation rapide à partir des factures & données d'activité")
             e1, e2, e3, e4 = st.columns(4)
             with e1:
-                d["est_elec_mwh"] = st.number_input("Électricité (MWh/an)", min_value=0.0, value=float(d["est_elec_mwh"]), step=25.0, key=f"el_{d['id']}")
-                d["fe_elec_kg_mwh"] = st.number_input("Facteur élec (kgCO2e/MWh)", min_value=0.0, value=float(d["fe_elec_kg_mwh"]), step=5.0, key=f"fel_{d['id']}")
+                d["est_elec_mwh"] = st.number_input("Électricité (MWh/an)", min_value=0.0, value=float(d["est_elec_mwh"]), step=25.0, key=f"t1_el_{d['id']}")
+                d["fe_elec_kg_mwh"] = st.number_input("Facteur élec (kgCO2e/MWh)", min_value=0.0, value=float(d["fe_elec_kg_mwh"]), step=5.0, key=f"t1_fel_{d['id']}")
             with e2:
-                d["est_gaz_mwh"] = st.number_input("Gaz / fioul / chaleur (MWh/an)", min_value=0.0, value=float(d["est_gaz_mwh"]), step=25.0, key=f"gz_{d['id']}")
-                d["fe_gaz_kg_mwh"] = st.number_input("Facteur gaz (kgCO2e/MWh)", min_value=0.0, value=float(d["fe_gaz_kg_mwh"]), step=5.0, key=f"fgz_{d['id']}")
+                d["est_gaz_mwh"] = st.number_input("Gaz / fioul / chaleur (MWh/an)", min_value=0.0, value=float(d["est_gaz_mwh"]), step=25.0, key=f"t1_gz_{d['id']}")
+                d["fe_gaz_kg_mwh"] = st.number_input("Facteur gaz (kgCO2e/MWh)", min_value=0.0, value=float(d["fe_gaz_kg_mwh"]), step=5.0, key=f"t1_fgz_{d['id']}")
             with e3:
-                d["est_carburant_l"] = st.number_input("Carburants (litres/an)", min_value=0.0, value=float(d["est_carburant_l"]), step=500.0, key=f"cb_{d['id']}")
-                d["fe_carburant_kg_l"] = st.number_input("Facteur carburant (kgCO2e/L)", min_value=0.0, value=float(d["fe_carburant_kg_l"]), step=0.1, key=f"fcb_{d['id']}")
+                d["est_carburant_l"] = st.number_input("Carburants (litres/an)", min_value=0.0, value=float(d["est_carburant_l"]), step=500.0, key=f"t1_cb_{d['id']}")
+                d["fe_carburant_kg_l"] = st.number_input("Facteur carburant (kgCO2e/L)", min_value=0.0, value=float(d["fe_carburant_kg_l"]), step=0.1, key=f"t1_fcb_{d['id']}")
             with e4:
-                d["est_achats_ke"] = st.number_input("Achats & prestations (k€/an)", min_value=0.0, value=float(d["est_achats_ke"]), step=50.0, key=f"ac_{d['id']}")
-                d["fe_achats_kg_ke"] = st.number_input("Facteur achats (kgCO2e/k€)", min_value=0.0, value=float(d["fe_achats_kg_ke"]), step=20.0, key=f"fac_{d['id']}")
+                d["est_achats_ke"] = st.number_input("Achats & prestations (k€/an)", min_value=0.0, value=float(d["est_achats_ke"]), step=50.0, key=f"t1_ac_{d['id']}")
+                d["fe_achats_kg_ke"] = st.number_input("Facteur achats (kgCO2e/k€)", min_value=0.0, value=float(d["fe_achats_kg_ke"]), step=20.0, key=f"t1_fac_{d['id']}")
 
-            d["taux_evol_activite_pct"] = st.slider("Évolution annuelle moyenne sur 3 ans (%) — pour reconstituer N-3 et N-1", -15.0, 20.0, float(d["taux_evol_activite_pct"]), 1.0, key=f"evf_{d['id']}")
+            d["taux_evol_activite_pct"] = st.slider("Évolution annuelle moyenne sur 3 ans (%) — pour reconstituer N-3 et N-1", -15.0, 20.0, float(d["taux_evol_activite_pct"]), 1.0, key=f"t1_evf_{d['id']}")
             ges_est = estimer_ges_activite(d)
             en_est = round(float(d["est_elec_mwh"]) + float(d["est_gaz_mwh"]), 1)
             st.write(f"**Estimation calculée :** **{ges_est:.1f} tCO2e/an** (et **{en_est:.0f} MWh/an** d'énergie).")
-            if st.button("Appliquer aux 3 horizons (factures)", key=f"btn_fac_{d['id']}"):
+            if st.button("Appliquer aux 3 horizons (factures)", key=f"t1_bfac_{d['id']}"):
                 d["ges_brut_t0_t"] = ges_est
                 if en_est > 0:
                     d["energie_t0_mwh"] = en_est
@@ -1046,20 +1190,20 @@ else:
         h1, h2, h3 = st.columns(3)
         with h1:
             st.markdown("**1. Rétrospectif (N-3 -> N-1)**")
-            d["ges_retro_n3_t"] = st.number_input("GES historiques N-3 (tCO2e/an)", min_value=0.0, value=float(d["ges_retro_n3_t"]), step=20.0, key=f"n3_{d['id']}")
-            d["ges_retro_n1_t"] = st.number_input("GES historiques N-1 (tCO2e/an)", min_value=0.0, value=float(d["ges_retro_n1_t"]), step=20.0, key=f"n1_{d['id']}")
+            d["ges_retro_n3_t"] = st.number_input("GES historiques N-3 (tCO2e/an)", min_value=0.0, value=float(d["ges_retro_n3_t"]), step=20.0, key=f"t1_n3_{d['id']}")
+            d["ges_retro_n1_t"] = st.number_input("GES historiques N-1 (tCO2e/an)", min_value=0.0, value=float(d["ges_retro_n1_t"]), step=20.0, key=f"t1_n1_{d['id']}")
         with h2:
             st.markdown("**2. État des lieux à date (T0)**")
-            d["ges_brut_t0_t"] = st.number_input("GES bruts T0 (tCO2e/an)", min_value=0.0, value=float(d["ges_brut_t0_t"]), step=20.0, key=f"t0_{d['id']}")
-            d["energie_t0_mwh"] = st.number_input("Consommation énergie T0 (MWh/an)", min_value=0.0, value=float(d["energie_t0_mwh"]), step=50.0, key=f"et0_{d['id']}")
-            d["prix_energie_eur_mwh"] = st.number_input("Prix moyen énergie (€/MWh)", min_value=0.0, value=float(d["prix_energie_eur_mwh"]), step=5.0, key=f"pm_{d['id']}")
-            d["dette_thermique_ke"] = st.number_input("Dette thermique bâti (k€)", min_value=0.0, value=float(d["dette_thermique_ke"]), step=50.0, key=f"dt_{d['id']}")
+            d["ges_brut_t0_t"] = st.number_input("GES bruts T0 (tCO2e/an)", min_value=0.0, value=float(d["ges_brut_t0_t"]), step=20.0, key=f"t1_t0_{d['id']}")
+            d["energie_t0_mwh"] = st.number_input("Consommation énergie T0 (MWh/an)", min_value=0.0, value=float(d["energie_t0_mwh"]), step=50.0, key=f"t1_et0_{d['id']}")
+            d["prix_energie_eur_mwh"] = st.number_input("Prix moyen énergie (€/MWh)", min_value=0.0, value=float(d["prix_energie_eur_mwh"]), step=5.0, key=f"t1_pm_{d['id']}")
+            d["dette_thermique_ke"] = st.number_input("Dette thermique bâti (k€)", min_value=0.0, value=float(d["dette_thermique_ke"]), step=50.0, key=f"t1_dt_{d['id']}")
         with h3:
             st.markdown("**3. Projection & Indicateurs terrain**")
-            d["horizon_ans"] = st.number_input("Horizon de projection (années)", 1, 20, int(d["horizon_ans"]), 1, key=f"hor_{d['id']}")
-            d["part_verte_depenses_pct"] = st.slider("Part verte des dépenses (%)", 0.0, 100.0, float(d["part_verte_depenses_pct"]), 1.0, key=f"pv_{d['id']}")
-            d["taux_valorisation_dechets_pct"] = st.slider("Valorisation déchets (%)", 0.0, 100.0, float(d["taux_valorisation_dechets_pct"]), 1.0, key=f"vd_{d['id']}")
-            d["sobriete_fonciere_pct"] = st.slider("Sobriété foncière (%)", 0.0, 100.0, float(d["sobriete_fonciere_pct"]), 1.0, key=f"sf_{d['id']}")
+            d["horizon_ans"] = st.number_input("Horizon de projection (années)", 1, 20, int(d["horizon_ans"]), 1, key=f"t1_hor_{d['id']}")
+            d["part_verte_depenses_pct"] = st.slider("Part verte des dépenses (%)", 0.0, 100.0, float(d["part_verte_depenses_pct"]), 1.0, key=f"t1_pverte_{d['id']}")
+            d["taux_valorisation_dechets_pct"] = st.slider("Valorisation déchets (%)", 0.0, 100.0, float(d["taux_valorisation_dechets_pct"]), 1.0, key=f"t1_vd_{d['id']}")
+            d["sobriete_fonciere_pct"] = st.slider("Sobriété foncière (%)", 0.0, 100.0, float(d["sobriete_fonciere_pct"]), 1.0, key=f"t1_sf_{d['id']}")
 
         with st.expander("Où trouver les données (Dépenses vertes, Déchets, Sobriété foncière) ?"):
             st.markdown(
@@ -1069,28 +1213,28 @@ else:
             )
 
     # -------------------------------------------------------------------------
-    # ONGLET 2 : DÉCISIONS PARAMÉTRIQUES PAR PROFIL & NEUTRALITÉ CARBONE
+    # ONGLET 2 : DÉCISIONS PARAMÉTRIQUES (CLÉS UNIQUES CORRIGÉES) & NEUTRALITÉ
     # -------------------------------------------------------------------------
     with t2:
         ev_live = evaluer_dossier(d)
-        st.subheader("Bilan en temps réel vers la neutralité carbone")
+        st.subheader("Bilan en temps réel face à la SNBC et à la neutralité carbone")
         n1, n2, n3, n4 = st.columns(4)
-        n1.metric("Émissions initiales (T0)", f"{ev_live['ges_t0']:.0f} t/an")
-        n2.metric("GES évités nets", f"-{ev_live['ges_evites']:.1f} t/an", f"-{ev_live['red_reelle_pct']:.1f} %")
+        n1.metric("Émissions T0", f"{ev_live['ges_t0']:.0f} t/an")
+        n2.metric("Réduction par décisions", f"-{ev_live['ges_evites']:.1f} t/an", f"-{ev_live['red_reelle_pct']:.1f}% (SNBC : -{ev_live['cible_snbc_pct']:.1f}%)")
         n3.metric("Reste à compenser (neutralité)", f"{ev_live['tonnes_neutralite']:.1f} t/an")
-        n4.metric("Coût annuel pour neutralité", f"{ev_live['cout_neutralite_ke']:.1f} k€/an", f"à {float(d['cout_compensation_eur_t']):.0f} €/t")
+        n4.metric("Coût annuel neutralité", f"{ev_live['cout_neutralite_ke']:.1f} k€/an", f"à {float(d['cout_compensation_eur_t']):.0f} €/t")
 
         st.markdown("---")
         st.subheader(f"Calculateur paramétrique de décision ({d['profil_entite']})")
         familles = DECISIONS_PAR_PROFIL.get(d["profil_entite"], DECISIONS_PAR_PROFIL["Entreprise (PME / ETI)"])
-        sel_fam = st.selectbox("Choisir une famille de décision :", options=familles, key=f"fam_{d['id']}")
+        sel_fam = st.selectbox("Choisir une famille de décision :", options=familles, key=f"t2_fam_{d['id']}")
 
         p_nom, p_capex, p_cofin, p_opex, p_ges, p_mwh, p_rebond, p_note = "", 0.0, 0.0, 0.0, 0.0, 0.0, 10.0, ""
 
         if "paramétrique m²" in sel_fam:
             pc1, pc2 = st.columns(2)
-            surf = pc1.number_input("Surface concernée (m²)", min_value=10.0, value=1000.0, step=100.0, key=f"ps_{d['id']}")
-            chauf = pc2.selectbox("Chauffage actuel", ["Gaz naturel", "Fioul", "Électricité"], key=f"pch_{d['id']}")
+            surf = pc1.number_input("Surface concernée (m²)", min_value=10.0, value=1000.0, step=100.0, key=f"t2_surf_{d['id']}")
+            chauf = pc2.selectbox("Chauffage actuel", ["Gaz naturel", "Fioul", "Électricité"], key=f"t2_chauf_{d['id']}")
             p_nom = f"{sel_fam.split(' (')[0]} ({surf:.0f} m², {chauf})"
             p_capex = round(surf * 0.22, 1)
             p_cofin = round(p_capex * 0.30, 1)
@@ -1103,21 +1247,21 @@ else:
 
         elif "paramétrique flotte" in sel_fam:
             pc1, pc2 = st.columns(2)
-            nb_veh = pc1.number_input("Nombre de véhicules concernés", min_value=1, value=5, step=1, key=f"pv_{d['id']}")
-            km_an = pc2.number_input("Kilométrage moyen par véhicule (km/an)", min_value=1000, value=20000, step=2000, key=f"pkm_{d['id']}")
+            nb_veh = pc1.number_input("Nombre de véhicules concernés", min_value=1, value=5, step=1, key=f"t2_nbveh_{d['id']}")
+            km_an = pc2.number_input("Kilométrage moyen par véhicule (km/an)", min_value=1000, value=20000, step=2000, key=f"t2_kman_{d['id']}")
             p_nom = f"{sel_fam.split(' (')[0]} ({nb_veh} véh., {km_an} km/an)"
             p_capex = round(nb_veh * 38.0, 1)
             p_cofin = round(nb_veh * 5.0, 1)
             p_ges = round((nb_veh * km_an * 0.15) / 1000.0, 1)
             p_opex = round(-nb_veh * 1.5, 1)
             p_rebond = 15.0
-            p_note = f"Renouvellement bas-carbone de {nb_veh} véhicules."
+            p_note = f"Électrification / mobilité propre sur {nb_veh} véhicules ({km_an} km/an)."
 
         elif "paramétrique salariés" in sel_fam:
             pc1, pc2, pc3 = st.columns(3)
-            nb_sal = pc1.number_input("Personnes concernées", min_value=1, value=25, step=5, key=f"psal_{d['id']}")
-            j_tt = pc2.slider("Jours / semaine", 1, 5, 2, key=f"pj_{d['id']}")
-            dist_ar = pc3.number_input("Distance domicile-travail A/R (km)", min_value=2.0, value=30.0, step=5.0, key=f"pdist_{d['id']}")
+            nb_sal = pc1.number_input("Personnes concernées", min_value=1, value=25, step=5, key=f"t2_sal_{d['id']}")
+            j_tt = pc2.slider("Jours / semaine", 1, 5, 2, key=f"t2_jtt_{d['id']}")
+            dist_ar = pc3.number_input("Distance domicile-travail A/R (km)", min_value=2.0, value=30.0, step=5.0, key=f"t2_dist_{d['id']}")
             p_nom = f"{sel_fam.split(' (')[0]} ({nb_sal} pers., {j_tt}j/sem)"
             p_capex = round(nb_sal * 0.6, 1)
             p_ges = round((nb_sal * j_tt * 45 * dist_ar * 0.18) / 1000.0, 1)
@@ -1128,8 +1272,8 @@ else:
 
         elif "paramétrique MWh" in sel_fam:
             pc1, pc2 = st.columns(2)
-            conso_c = pc1.number_input("Consommation ciblée (MWh/an)", min_value=10.0, value=800.0, step=50.0, key=f"pmwh_{d['id']}")
-            gain_p = pc2.slider("Gain d'efficacité visé (%)", 5, 60, 25, key=f"pgp_{d['id']}")
+            conso_c = pc1.number_input("Consommation ciblée (MWh/an)", min_value=10.0, value=800.0, step=50.0, key=f"t2_mwh_{d['id']}")
+            gain_p = pc2.slider("Gain d'efficacité visé (%)", 5, 60, 25, key=f"t2_gp_{d['id']}")
             p_nom = f"{sel_fam.split(' (')[0]} (-{gain_p}% sur {conso_c:.0f} MWh)"
             p_mwh = round(conso_c * (gain_p / 100.0), 1)
             p_capex = round(p_mwh * 1.1, 1)
@@ -1141,8 +1285,8 @@ else:
 
         elif "paramétrique achats" in sel_fam:
             pc1, pc2 = st.columns(2)
-            ach_k = pc1.number_input("Volume d'achats ciblé (k€/an)", min_value=10.0, value=500.0, step=50.0, key=f"pack_{d['id']}")
-            red_a = pc2.slider("Réduction d'empreinte visée (%)", 5, 60, 25, key=f"pra_{d['id']}")
+            ach_k = pc1.number_input("Volume d'achats ciblé (k€/an)", min_value=10.0, value=500.0, step=50.0, key=f"t2_ack_{d['id']}")
+            red_a = pc2.slider("Réduction d'empreinte visée (%)", 5, 60, 25, key=f"t2_ra_{d['id']}")
             p_nom = f"{sel_fam.split(' (')[0]} (-{red_a}% sur {ach_k:.0f} k€)"
             p_capex = round(ach_k * 0.08, 1)
             p_cofin = round(p_capex * 0.25, 1)
@@ -1156,7 +1300,7 @@ else:
             p_capex, p_cofin, p_opex, p_ges, p_mwh, p_rebond = 1500.0, 600.0, 20.0, 350.0, 300.0, 15.0
             p_note = "Forfait territorial ajustable selon étude."
 
-        with st.form(f"form_dec_{d['id']}"):
+        with st.form(f"t2_form_dec_{d['id']}"):
             st.caption("Valeurs pré-calculées selon vos paramètres ci-dessus (modifiables librement avant validation) :")
             f_nom = st.text_input("Intitulé de la décision", value=p_nom, placeholder="Saisir l'intitulé...")
             c1, c2, c3 = st.columns(3)
@@ -1185,34 +1329,38 @@ else:
             st.markdown("#### Décisions actives dans le dossier")
             st.dataframe(pd.DataFrame(d["decisions_liste"]), use_container_width=True)
             bd1, bd2 = st.columns([1, 3])
-            if bd1.button("Supprimer la dernière décision", key=f"del1_{d['id']}"):
+            if bd1.button("Supprimer la dernière décision", key=f"t2_del1_{d['id']}"):
                 d["decisions_liste"].pop()
                 st.rerun()
-            if bd2.button("Vider toutes les décisions", key=f"delall_{d['id']}"):
+            if bd2.button("Vider toutes les décisions", key=f"t2_delall_{d['id']}"):
                 d["decisions_liste"] = []
                 st.rerun()
 
         st.markdown("---")
-        st.markdown("#### Objectif de réduction & Compensation encadrée")
+        st.markdown("#### Objectif déclaré par l'entité & Compensation encadrée")
+        st.caption(f"Rappel méthodologique : la note /100 est calculée sur le référentiel scientifique SNBC (-{ev_live['cible_snbc_pct']:.1f} % sur {d['horizon_ans']} ans). L'objectif ci-dessous sert à tester la cohérence entre l'ambition affichée et les décisions financées.")
         o1, o2 = st.columns(2)
         with o1:
-            d["objectif_reduction_ges_pct"] = st.slider("Objectif de réduction GES à l'horizon (%)", 0.0, 90.0, float(d["objectif_reduction_ges_pct"]), 1.0, key=f"obj_{d['id']}")
-            d["cout_compensation_eur_t"] = st.number_input("Prix de référence compensation (€/tCO2e)", min_value=0.0, value=float(d["cout_compensation_eur_t"]), step=5.0, key=f"pco_{d['id']}")
-            d["compensation_active"] = st.checkbox("Activer une compensation budgétée dans la trajectoire", value=bool(d["compensation_active"]), key=f"ca_{d['id']}")
+            d["objectif_reduction_ges_pct"] = st.slider("Objectif de réduction GES affiché par la direction (%)", 0.0, 90.0, float(d["objectif_reduction_ges_pct"]), 1.0, key=f"t2_obj_{d['id']}")
+            d["cout_compensation_eur_t"] = st.number_input("Prix de référence compensation (€/tCO2e)", min_value=0.0, value=float(d["cout_compensation_eur_t"]), step=5.0, key=f"t2_pco_{d['id']}")
+            d["compensation_active"] = st.checkbox("Activer une compensation budgétée dans la trajectoire", value=bool(d["compensation_active"]), key=f"t2_ca_{d['id']}")
         with o2:
             if d["compensation_active"]:
-                d["part_compensee_objectif_pct"] = st.slider("Part des émissions résiduelles compensée (%)", 0.0, 100.0, float(d["part_compensee_objectif_pct"]), 1.0, key=f"pcp_{d['id']}")
-                d["qualite_compensation_ok"] = st.checkbox("Critères de qualité, additionnalité & traçabilité vérifiés", value=bool(d["qualite_compensation_ok"]), key=f"qco_{d['id']}")
-                if st.button("Viser la neutralité (100 % du résiduel)", key=f"bneut_{d['id']}"):
+                d["part_compensee_objectif_pct"] = st.slider("Part des émissions résiduelles compensée (%)", 0.0, 100.0, float(d["part_compensee_objectif_pct"]), 1.0, key=f"t2_pcp_{d['id']}")
+                d["qualite_compensation_ok"] = st.checkbox("Critères de qualité, additionnalité & traçabilité vérifiés", value=bool(d["qualite_compensation_ok"]), key=f"t2_qco_{d['id']}")
+                if st.button("Viser la neutralité (100 % du résiduel)", key=f"t2_bneut_{d['id']}"):
                     d["part_compensee_objectif_pct"] = 100.0
                     st.rerun()
 
     # -------------------------------------------------------------------------
-    # ONGLET 3 : NORMES, MANQUEMENTS PRÉCIS & RISQUES
+    # ONGLET 3 : NORMES, PLANCHERS LÉGAUX & RISQUES
     # -------------------------------------------------------------------------
     with t3:
-        st.subheader("Contrôle précis des normes, manquements & risques")
-        st.info(f"**Cadres de référence ({d['profil_entite']}) :** {PROFILS_ENTITE[d['profil_entite']]['cadre_type']}")
+        st.subheader("Contrôle des planchers légaux, manquements & risques")
+        st.info(
+            f"**Règle du plancher légal ({d['profil_entite']}) :** toute obligation applicable laissée en statut **'Non'** "
+            f"déclenche un Red Flag et **plafonne la note globale à 59/100** (impossible d'obtenir un avis Positif tant qu'une infraction persiste)."
+        )
         choix_r = ["Oui", "Partiel", "Non", "Non applicable"]
 
         for k_reg, meta in NORMES.items():
@@ -1220,7 +1368,7 @@ else:
             rc1, rc2 = st.columns([2.2, 1.0])
             rc1.markdown(f"**{meta['label']}**")
             cur_v = str(d.get(k_reg, "Partiel"))
-            d[k_reg] = rc2.selectbox(f"Statut {k_reg}", choix_r, index=choix_r.index(cur_v) if cur_v in choix_r else 1, label_visibility="collapsed", key=f"sr_{k_reg}_{d['id']}")
+            d[k_reg] = rc2.selectbox(f"Statut {k_reg}", choix_r, index=choix_r.index(cur_v) if cur_v in choix_r else 1, label_visibility="collapsed", key=f"t3_sr_{k_reg}_{d['id']}")
             st.caption(f"Ce que recouvre cette norme : {meta['desc']}")
 
             if d[k_reg] in ("Partiel", "Non"):
@@ -1229,7 +1377,7 @@ else:
                     "Préciser ce qui n'est pas fait / les manquements constatés :",
                     options=meta["manquements"],
                     default=[m for m in prev_m if m in meta["manquements"]],
-                    key=f"mq_{k_reg}_{d['id']}",
+                    key=f"t3_mq_{k_reg}_{d['id']}",
                 )
                 rk1, rk2, rk3 = st.columns(3)
                 rk1.error(f"**Risque juridique :** {meta['juridique']}")
@@ -1243,98 +1391,133 @@ else:
         st.dataframe(pd.DataFrame(evaluer_dossier(d)["controles_reg"]), use_container_width=True)
 
     # -------------------------------------------------------------------------
-    # ONGLET 4 : EMPRUNT, TRAJECTOIRES, 5 AXES, CONDITIONS, NOTE & AVIS
+    # ONGLET 4 : TRAJECTOIRES, GRILLE PÉDAGOGIQUE, 5 AXES LISIBLES & AVIS
     # -------------------------------------------------------------------------
     with t4:
         st.subheader("Paramètres de financement (Emprunt vs Autofinancement)")
         f1, f2, f3 = st.columns(3)
-        d["part_emprunt_pct"] = f1.slider("Part du CAPEX net financée par emprunt (%)", 0.0, 100.0, float(d["part_emprunt_pct"]), 5.0, key=f"fe_{d['id']}")
-        d["duree_emprunt_ans"] = f2.number_input("Durée de l'emprunt (années)", 1, 25, int(d["duree_emprunt_ans"]), 1, key=f"fd_{d['id']}")
-        d["taux_emprunt_pct"] = f3.number_input("Taux d'intérêt annuel (%)", 0.0, 12.0, float(d["taux_emprunt_pct"]), 0.25, key=f"ft_{d['id']}")
+        d["part_emprunt_pct"] = f1.slider("Part du CAPEX net financée par emprunt (%)", 0.0, 100.0, float(d["part_emprunt_pct"]), 5.0, key=f"t4_fe_{d['id']}")
+        d["duree_emprunt_ans"] = f2.number_input("Durée de l'emprunt (années)", 1, 25, int(d["duree_emprunt_ans"]), 1, key=f"t4_fd_{d['id']}")
+        d["taux_emprunt_pct"] = f3.number_input("Taux d'intérêt annuel (%)", 0.0, 12.0, float(d["taux_emprunt_pct"]), 0.25, key=f"t4_ft_{d['id']}")
 
         b = evaluer_dossier(d)
+        p_info = PROFILS_ENTITE[d["profil_entite"]]
 
         k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Note globale pondérée", f"{b['score_pondere']:.1f} / 100", f"{b['ecart_seuil']:+.1f} pt vs 65")
+        k1.metric("Note normative / 100", f"{b['score_pondere']:.1f} / 100", f"{b['ecart_seuil']:+.1f} pt vs 65")
         k2.metric("Avis expert", b["statut"])
         k3.metric("CAPEX net / Annuité emprunt", f"{b['capex_net']:.0f} k€", f"{b['annuite_ke']:.1f} k€/an sur {b['duree_emp']} ans")
-        k4.metric("Red Flags", str(len(b["red_flags"])))
+        k4.metric("Rythme réel vs SNBC", f"-{b['rythme_reel_annuel_pct']:.2f} %/an", f"Réf. SNBC : -{RYTHME_SNBC_ANNUEL_PCT:.1f} %/an")
 
-        st.info(f"**Méthode de calcul de la note :** {b['explication_note']}")
+        if b["plafond_legal_actif"]:
+            st.error("Plafond légal activé (59/100 max) : au moins une obligation réglementaire applicable est en statut 'Non' dans l'onglet 3.")
+        else:
+            st.info(f"**Synthèse du calcul :** {b['explication_note']}")
 
-        with st.expander("Comprendre la décomposition détaillée de la note / 100", expanded=False):
-            dc1, dc2 = st.columns([1.15, 1.0])
-            dc1.markdown("**1. Scores sur les 5 axes (Situation actuelle T0 vs Projetée)**")
-            dc1.dataframe(pd.DataFrame(b["axes_5"]), use_container_width=True)
+        # ENCART PÉDAGOGIQUE COMPLET SUR LES CRITÈRES DE NOTATION & ÉTALONS 90+
+        with st.expander("Référentiel pédagogique : sur quels critères les structures sont-elles notées ?", expanded=True):
+            ped1, ped2 = st.columns([1.15, 1.0])
+            with ped1:
+                st.markdown(
+                    "**Pourquoi la note n'est PAS calculée sur l'auto-objectif de l'entité :**\n"
+                    "Noter un acteur sur sa propre cible récompenserait une faible ambition. La grille Archétype Vert s'appuie sur **3 niveaux objectifs** :\n"
+                    "1. **Plancher légal incompressible (Verrou à 59/100) :** respect du Décret Tertiaire (-40 % en 2030), Audit énergie, BACS, DNSH et Budget Vert/CSRD/ESUS. Toute non-conformité ('Non') bloque l'avis positif.\n"
+                    "2. **Étalon scientifique universel (SNBC / SBTi -4,2 %/an) :** la performance carbone est mesurée face au rythme requis par les Accords de Paris (-4,2 %/an en absolu, inspiré d'ACT® ADEME).\n"
+                    "3. **Test de crédibilité managériale :** l'objectif déclaré par la direction sert à détecter une *ambition sous-dimensionnée* (< SNBC) ou un *risque de greenwashing* (cible affichée non couverte par les décisions financées)."
+                )
+            with ped2:
+                st.markdown(f"**Acteur Étalon (90+/100) de votre catégorie :**\n\n*{p_info['etalon_nom']}*")
+                st.write(p_info["etalon_desc"])
+                df_pass = pd.DataFrame([
+                    {"Étape du barème": "Socle pondéré des 5 axes (30/25/20/15/10 %)", "Impact": f"{b['score_brut']:.1f}"},
+                    {"Étape du barème": f"Retenue Red Flags ({len(b['red_flags'])} x -9 pt)", "Impact": f"-{b['ret_rf']:.1f}"},
+                    {"Étape du barème": f"Retenue Vigilances ({len(b['vigilances'])} x -2 pt, max -12)", "Impact": f"-{b['ret_vig']:.1f}"},
+                    {"Étape du barème": "Retenue Preuves non auditées (-6 pt)", "Impact": f"-{b['ret_prv']:.1f}"},
+                    {"Étape du barème": "NOTE NORMATIVE FINALE" + (" (plafonnée)" if b["plafond_legal_actif"] else ""), "Impact": f"{b['score_pondere']:.1f} / 100"},
+                ])
+                st.dataframe(df_pass, use_container_width=True)
 
-            df_pass = pd.DataFrame([
-                {"Étape": "Base environnementale projetée (moyenne axes 1 à 4 + 4 pt)", "Points": f"{b['score_brut']:.1f}"},
-                {"Étape": f"Retenue Red Flags ({len(b['red_flags'])} x -9 pt)", "Points": f"-{b['ret_rf']:.1f}"},
-                {"Étape": f"Retenue Vigilances ({len(b['vigilances'])} x -2 pt, max -12)", "Points": f"-{b['ret_vig']:.1f}"},
-                {"Étape": "Retenue Preuves non validées (-8 pt)", "Points": f"-{b['ret_prv']:.1f}"},
-                {"Étape": "NOTE GLOBALE PONDÉRÉE FINALE", "Points": f"{b['score_pondere']:.1f} / 100"},
-            ])
-            dc2.markdown("**2. Passage à la note globale pondérée**")
-            dc2.dataframe(df_pass, use_container_width=True)
+        # LECTURE CLAIRE DES 5 AXES SUR 100 (JAUGES INDIVIDUELLES + TABLEAU COMPARATIF)
+        st.markdown("---")
+        st.subheader("Positionnement sur les 5 axes (sur 100 : T0 -> Projeté face à l'Étalon 90+)")
+        st.caption("Chaque barre ci-dessous est graduée de 0 à 100 (aucun empilement) pour comparer la situation actuelle T0, l'effet de vos décisions et le niveau d'un acteur étalon.")
 
+        ax_left, ax_right = st.columns([1.05, 1.15])
+        with ax_left:
+            for ax in b["axes_5"]:
+                v0 = ax["T0 (/100)"]
+                vp = ax["Projeté (/100)"]
+                ve = ax["Étalon 90+ (/100)"]
+                st.markdown(
+                    f"**{ax['Axe']}**  \n"
+                    f"Actuel T0 : `{v0:.0f}/100` → **Projeté : `{vp:.0f}/100`** ({ax['Évolution']}) • *Étalon : `{ve:.0f}/100`*"
+                )
+                st.progress(int(min(100, max(0, round(vp)))))
+        with ax_right:
+            st.dataframe(pd.DataFrame(b["axes_5"]), use_container_width=True)
+
+        # DOUBLE TRAJECTOIRE CARBONE & ÉCONOMIQUE
         st.markdown("---")
         df_traj_idx = b["df_traj"].set_index("Période")
         g1, g2 = st.columns(2)
         with g1:
-            st.subheader("Trajectoire Carbone (tCO2e / an)")
-            cols_c = ["Tendanciel (tCO2e)", "Avec décisions (tCO2e)", "Objectif cible (tCO2e)"]
+            st.subheader("Trajectoire Carbone face à la SNBC (tCO2e / an)")
+            cols_c = [
+                "Tendanciel (tCO2e)",
+                "Avec décisions (tCO2e)",
+                "Référentiel SNBC -4,2%/an (tCO2e)",
+                "Objectif déclaré (tCO2e)",
+            ]
             if b["comp_active"]:
                 cols_c.append("Résiduel final (tCO2e)")
             st.line_chart(df_traj_idx[cols_c])
         with g2:
-            st.subheader("Trajectoire Économique (k€)")
+            st.subheader("Trajectoire Économique (k€ : Emprunt vs Économies)")
             st.line_chart(df_traj_idx[["Trésorerie cumulée (k€)", "Économies / Coûts (k€)", "Apport + Emprunt (k€)"]])
 
-        with st.expander("Voir le tableau chiffré année par année (Carbone + Emprunt / Économies / Trésorerie)"):
+        with st.expander("Voir le tableau chiffré année par année (Carbone, SNBC, Emprunt, Économies, Trésorerie)"):
             st.dataframe(b["df_traj"], use_container_width=True)
 
+        # CONDITIONS CUMULATIVES & ALERTES
         st.markdown("---")
-        ax_col, cond_col = st.columns([1.15, 1.0])
-        with ax_col:
-            st.subheader("Profil sur les 5 axes — Situation actuelle (T0) vs Projetée")
-            df_axes_chart = pd.DataFrame(b["axes_5"]).set_index("Axe")
-            st.bar_chart(df_axes_chart)
-        with cond_col:
-            st.subheader("4 Conditions cumulatives, Red Flags & Vigilances")
+        st.subheader("4 Conditions cumulatives de validation, Red Flags & Vigilances")
+        c_col1, c_col2 = st.columns(2)
+        with c_col1:
             for c in b["conditions_liste"]:
                 st.markdown(f"- {'✅' if c['validee'] else '❌'} **{c['libelle']}** — {c['detail']}")
-            st.markdown("---")
+        with c_col2:
             if b["red_flags"]:
                 for rf in b["red_flags"]:
                     st.error(f"Red Flag : {rf}")
             else:
-                st.success("Aucun Red Flag détecté.")
+                st.success("Aucun Red Flag bloquant détecté.")
             for vg in b["vigilances"]:
                 st.warning(f"Vigilance : {vg}")
 
+        # TEXTES MODIFIABLES & LIVRABLES
         st.markdown("---")
         st.subheader("Textes modifiables & Livrables comité")
         if not str(d.get("diagnostic_editable") or "").strip():
             d["diagnostic_editable"] = b["diag_defaut"]
-        if st.button("Régénérer le diagnostic", key=f"rg_d_{d['id']}"):
+        if st.button("Régénérer le diagnostic", key=f"t4_rg_d_{d['id']}"):
             d["diagnostic_editable"] = b["diag_defaut"]
             st.rerun()
-        d["diagnostic_editable"] = st.text_area("1. Diagnostic environnemental (modifiable)", value=str(d["diagnostic_editable"]), height=130, key=f"ta_d_{d['id']}")
+        d["diagnostic_editable"] = st.text_area("1. Diagnostic environnemental & écart SNBC (modifiable)", value=str(d["diagnostic_editable"]), height=130, key=f"t4_ta_d_{d['id']}")
 
         if not str(d.get("recommandations_editables") or "").strip():
             d["recommandations_editables"] = b["recos_defaut"]
-        if st.button("Régénérer les recommandations & leviers", key=f"rg_r_{d['id']}"):
+        if st.button("Régénérer les recommandations & leviers", key=f"t4_rg_r_{d['id']}"):
             d["recommandations_editables"] = b["recos_defaut"]
             st.rerun()
-        d["recommandations_editables"] = st.text_area("2. Recommandations & leviers financiers (modifiable)", value=str(d["recommandations_editables"]), height=115, key=f"ta_r_{d['id']}")
+        d["recommandations_editables"] = st.text_area("2. Recommandations & leviers financiers (modifiable)", value=str(d["recommandations_editables"]), height=115, key=f"t4_ta_r_{d['id']}")
 
         b_fin = evaluer_dossier(d)
         if not str(d.get("avis_editable") or "").strip():
             d["avis_editable"] = b_fin["avis_defaut"]
-        if st.button("Régénérer l'avis expert complet", key=f"rg_a_{d['id']}"):
+        if st.button("Régénérer l'avis expert complet", key=f"t4_rg_a_{d['id']}"):
             d["avis_editable"] = b_fin["avis_defaut"]
             st.rerun()
-        d["avis_editable"] = st.text_area("3. Avis expert rédigé en amont du comité (modifiable)", value=str(d["avis_editable"]), height=200, key=f"ta_a_{d['id']}")
+        d["avis_editable"] = st.text_area("3. Avis expert rédigé en amont du comité (modifiable)", value=str(d["avis_editable"]), height=200, key=f"t4_ta_a_{d['id']}")
 
         b_exp = evaluer_dossier(d)
         slug = d["nom_cible"].lower().replace(" ", "_")
@@ -1342,7 +1525,7 @@ else:
         ex1.download_button("Télécharger l'avis (.md)", data=b_exp["avis_retenu"].encode("utf-8"), file_name=f"avis_{slug}.md", mime="text/markdown")
         ex2.download_button("Exporter Excel (.xlsx)", data=build_excel_export(d, b_exp), file_name=f"archetype_vert_{slug}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         ex3.download_button("Télécharger TBI-RU (.html)", data=build_tbi_ru_html(d, b_exp).encode("utf-8"), file_name=f"TBI_RU_{slug}.html", mime="text/html")
-        if ex4.button("Sauvegarder dans Supabase", key=f"sb_save_{d['id']}"):
+        if ex4.button("Sauvegarder dans Supabase", key=f"t4_sb_{d['id']}"):
             if save_vert_to_supabase(sb_client, d, b_exp):
                 st.success("Dossier enregistré dans Supabase (archetype_vert).")
             else:
