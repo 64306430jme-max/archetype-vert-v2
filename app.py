@@ -43,6 +43,8 @@ PROFILS_ENTITE: Dict[str, Dict[str, Any]] = {
         "code_naf_type": "25.11Z",
         "leviers_fin": "CEE, Aides ADEME / Régions (Tremplin, Diag Décarbon'Action), Prêts verts Bpifrance / bancaires",
         "cadre_type": "Taxonomie UE / DNSH, CSRD / VSME, Décret tertiaire, Audit/SME énergie, BACS",
+        "seuil_effort_facture_pct": 35.0,
+        "seuil_solde_annuel_ke": -25.0,
         "etalon_nom": "Étalon PME/ETI vertueuse (réf. type Pocheco / Kersia — démarche ACT® ADEME)",
         "etalon_desc": (
             "Réduction GES >= 4,2 %/an validée (ACT® / SBTi), investissements d'écolonomie autofinancés par les économies "
@@ -54,6 +56,8 @@ PROFILS_ENTITE: Dict[str, Dict[str, Any]] = {
         "code_naf_type": "84.11Z",
         "leviers_fin": "Fonds Vert, ADEME, CEE, Prêts verts Banque des Territoires (Intracting), Budget Vert I4CE",
         "cadre_type": "SPASER / Budget Vert (I4CE), ZAN, Décret tertiaire (OPERAT), Décret BACS, Taxonomie / DNSH",
+        "seuil_effort_facture_pct": 45.0,
+        "seuil_solde_annuel_ke": -80.0,
         "etalon_nom": "Étalon Collectivité 5 étoiles ADEME (réf. type Rennes Métropole / Métropole de Lyon)",
         "etalon_desc": (
             "Label Territoire Engagé Transition Écologique 'Climat-Air-Énergie 5 étoiles' (> 75 % du potentiel d'actions audité), "
@@ -65,6 +69,8 @@ PROFILS_ENTITE: Dict[str, Dict[str, Any]] = {
         "code_naf_type": "88.99B",
         "leviers_fin": "Fonds Vert / ADEME, CEE, Quasi-fonds propres à impact / CDC, mécénat & aides territoriales",
         "cadre_type": "Critères ESUS, ODD prioritaires, Taxonomie / DNSH, Décret tertiaire & sobriété bâti",
+        "seuil_effort_facture_pct": 25.0,
+        "seuil_solde_annuel_ke": -15.0,
         "etalon_nom": "Étalon ESS à fort impact écologique (réf. type Réseau Envie / Enercoop)",
         "etalon_desc": (
             "Modèle nativement circulaire ou bas-carbone (> 80 % de réemploi / valorisation), sobriété foncière par réhabilitation "
@@ -207,6 +213,29 @@ def normalize_profil(profil: str) -> str:
     return "Entreprise (PME / ETI)"
 
 
+def default_suivi_historique(ges_t0: float = 612.0, energie_t0: float = 1350.0) -> List[Dict[str, Any]]:
+    return [
+        {
+            "Exercice": "Année N",
+            "GES constatés (t/an)": round(ges_t0 * 0.96, 1),
+            "Énergie constatée (MWh/an)": round(energie_t0 * 0.96, 1),
+            "CAPEX engagé (k€)": 120.0,
+        },
+        {
+            "Exercice": "Année N+1",
+            "GES constatés (t/an)": round(ges_t0 * 0.92, 1),
+            "Énergie constatée (MWh/an)": round(energie_t0 * 0.92, 1),
+            "CAPEX engagé (k€)": 90.0,
+        },
+        {
+            "Exercice": "Année N+2",
+            "GES constatés (t/an)": round(ges_t0 * 0.88, 1),
+            "Énergie constatée (MWh/an)": round(energie_t0 * 0.88, 1),
+            "CAPEX engagé (k€)": 45.0,
+        },
+    ]
+
+
 def sanitize_dossier(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     d = dict(raw) if isinstance(raw, dict) else {}
     d["id"] = str(d.get("id", f"vert-{idx}"))
@@ -216,7 +245,7 @@ def sanitize_dossier(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     d.setdefault("code_postal", "35000")
     d.setdefault("code_naf", p_info["code_naf_type"])
     d.setdefault("methode_saisie", METHODES_SAISIE[2])
-    d.setdefault("source_donnees", "Estimation paramétrique (factures / activité)")
+    d.setdefault("source_donnees", "Estimation paramétrique (factures / données d'activité)")
     d.setdefault("source_terrain", "Saisie manuelle / estimation initiale")
     d.setdefault("ges_retro_n3_t", 1000.0)
     d.setdefault("ges_retro_n1_t", 950.0)
@@ -241,6 +270,9 @@ def sanitize_dossier(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
     d.setdefault("part_emprunt_pct", 70.0)
     d.setdefault("duree_emprunt_ans", 7)
     d.setdefault("taux_emprunt_pct", 3.5)
+    # Seuils de soutenabilité financière réglables par dossier/profil
+    d.setdefault("seuil_effort_facture_pct", float(p_info["seuil_effort_facture_pct"]))
+    d.setdefault("seuil_solde_annuel_ke", float(p_info["seuil_solde_annuel_ke"]))
     if not isinstance(d.get("decisions_liste"), list):
         d["decisions_liste"] = []
     d.setdefault("source_objectif", SOURCES_OBJECTIF[0])
@@ -253,12 +285,10 @@ def sanitize_dossier(raw: Dict[str, Any], idx: int = 1) -> Dict[str, Any]:
         d.setdefault(k_reg, "Partiel")
     if not isinstance(d.get("reg_manquements"), dict):
         d["reg_manquements"] = {}
-    # Suivi réalisé vs projeté (N / N+1)
+    # Suivi multi-années (N, N+1, N+2)
     d.setdefault("suivi_actif", False)
-    d.setdefault("suivi_periode", "Année N (1er exercice de suivi)")
-    d.setdefault("ges_realise_t", 850.0)
-    d.setdefault("energie_realise_mwh", 1700.0)
-    d.setdefault("capex_realise_ke", 100.0)
+    if not isinstance(d.get("suivi_historique"), list) or not d["suivi_historique"]:
+        d["suivi_historique"] = default_suivi_historique(float(d["ges_brut_t0_t"]), float(d["energie_t0_mwh"]))
     d.setdefault("diagnostic_editable", "")
     d.setdefault("recommandations_editables", "")
     d.setdefault("avis_editable", "")
@@ -607,10 +637,14 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     apport_ke = round(capex_net - emprunt_ke, 1)
     annuite_ke = calculer_annuite_emprunt(emprunt_ke, taux_emp, duree_emp)
 
-    # Soutenabilité financière annuelle pendant la phase d'emprunt
-    flux_exploit_annuel_ke = round(-opex_total_var, 1)  # positif = économie nette annuelle
+    flux_exploit_annuel_ke = round(-opex_total_var, 1)
     solde_annuel_emprunt_ke = round(flux_exploit_annuel_ke - annuite_ke, 1)
     ratio_effort_facture_pct = round((annuite_ke / facture_t0_ke) * 100.0, 1) if facture_t0_ke > 0 else 0.0
+
+    profil = normalize_profil(dossier.get("profil_entite", ""))
+    p_info = PROFILS_ENTITE[profil]
+    seuil_effort_pct = float(dossier.get("seuil_effort_facture_pct", p_info["seuil_effort_facture_pct"]))
+    seuil_solde_ke = float(dossier.get("seuil_solde_annuel_ke", p_info["seuil_solde_annuel_ke"]))
 
     cible_snbc_pct = round(min(90.0, RYTHME_SNBC_ANNUEL_PCT * horizon), 1)
     source_obj = str(dossier.get("source_objectif") or SOURCES_OBJECTIF[0])
@@ -634,19 +668,44 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     cout_comp_ke = round((tonnes_comp * prix_comp) / 1000.0, 1)
     ges_residuel_t = round(max(0.0, ges_apres_dec_t - tonnes_comp), 1)
 
-    # Suivi réalisé vs projeté (N / N+1)
+    # --- SUIVI MULTI-ANNÉES (N, N+1, N+2) ---
     suivi_actif = bool(dossier.get("suivi_actif", False))
-    suivi_periode = str(dossier.get("suivi_periode") or "Année N (1er exercice de suivi)")
-    ges_realise_t = max(0.0, float(dossier.get("ges_realise_t", ges_t0)))
-    energie_realise_mwh = max(0.0, float(dossier.get("energie_realise_mwh", energie_t0)))
-    capex_realise_ke = max(0.0, float(dossier.get("capex_realise_ke", 0.0)))
+    raw_suivi = dossier.get("suivi_historique")
+    suivi_rows_in = raw_suivi if isinstance(raw_suivi, list) and raw_suivi else default_suivi_historique(ges_t0, energie_t0)
 
-    # Cible projetée de référence à T+1 (rampe d'exécution)
     ramp_init = min(2, horizon)
-    frac_t1 = min(1.0, 1.0 / float(ramp_init)) if len(liste_dec) > 0 else 0.0
-    ges_projete_t1 = round(max(0.0, ges_t0 - ges_evites * frac_t1), 1)
-    reduction_constatee_pct = round(((ges_t0 - ges_realise_t) / ges_t0) * 100.0, 1) if ges_t0 > 0 else 0.0
-    ecart_ges_vs_projete_t = round(ges_realise_t - ges_projete_t1, 1)  # positif = au-dessus du projeté (retard)
+    suivi_comparatif: List[Dict[str, Any]] = []
+    der_ecart_ges = 0.0
+    der_exercice = "Année N"
+    der_ges_constate = ges_t0
+    der_ges_projete = ges_t0
+    capex_realise_cum = 0.0
+
+    for idx_s, s_row in enumerate(suivi_rows_in[:5], start=1):
+        ex_nom = str(s_row.get("Exercice", f"Année N+{idx_s-1}") or f"Année N+{idx_s-1}")
+        g_const = max(0.0, float(s_row.get("GES constatés (t/an)", ges_t0)))
+        e_const = max(0.0, float(s_row.get("Énergie constatée (MWh/an)", energie_t0)))
+        c_eng = max(0.0, float(s_row.get("CAPEX engagé (k€)", 0.0)))
+        capex_realise_cum = round(capex_realise_cum + c_eng, 1)
+
+        frac_y = min(1.0, idx_s / float(ramp_init)) if len(liste_dec) > 0 else 0.0
+        g_proj_y = round(max(0.0, ges_t0 - ges_evites * frac_y), 1)
+        ecart_y = round(g_const - g_proj_y, 1)
+        red_const_y = round(((ges_t0 - g_const) / ges_t0) * 100.0, 1) if ges_t0 > 0 else 0.0
+
+        suivi_comparatif.append({
+            "Exercice": ex_nom,
+            "Projeté (t/an)": g_proj_y,
+            "Constaté (t/an)": round(g_const, 1),
+            "Écart (t/an)": f"{ecart_y:+.1f}",
+            "Réduction vs T0": f"-{red_const_y:.1f} %",
+            "Énergie (MWh/an)": round(e_const, 1),
+            "CAPEX engagé (k€)": round(c_eng, 1),
+        })
+        der_exercice = ex_nom
+        der_ges_constate = round(g_const, 1)
+        der_ges_projete = g_proj_y
+        der_ecart_ges = ecart_y
 
     red_flags: List[str] = []
     vigilances: List[str] = []
@@ -709,14 +768,16 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
                 f"Substitution abusive par la compensation ({part_comp_pct:.0f} %) alors que la réduction à la source (-{red_reelle_pct:.1f} %) est inférieure à la moitié de la cible SNBC."
             )
 
-    if capex_net > 0 and solde_annuel_emprunt_ke < -25.0 and ratio_effort_facture_pct > 35.0:
+    # Alerte de soutenabilité financière selon seuils paramétrables
+    if capex_net > 0 and (solde_annuel_emprunt_ke < seuil_solde_ke and ratio_effort_facture_pct > seuil_effort_pct):
         vigilances.append(
-            f"Soutenance financière à surveiller : annuité d'emprunt ({annuite_ke:.1f} k€/an) supérieure aux économies d'exploitation nettes ({flux_exploit_annuel_ke:+.1f} k€/an)."
+            f"Soutenance financière tendue (seuils {seuil_solde_ke:+.0f} k€/an & {seuil_effort_pct:.0f} %) : solde annuel {solde_annuel_emprunt_ke:+.1f} k€/an, effort / facture T0 {ratio_effort_facture_pct:.1f} %."
         )
 
-    if suivi_actif and ecart_ges_vs_projete_t > (ges_t0 * 0.05):
+    # Alerte de suivi réalisé vs projeté
+    if suivi_actif and der_ecart_ges > (ges_t0 * 0.05):
         vigilances.append(
-            f"Décrochage de pilotage constaté ({suivi_periode}) : émissions réalisées {ges_realise_t:.1f} t/an contre {ges_projete_t1:.1f} t/an projetées (+{ecart_ges_vs_projete_t:.1f} t d'écart)."
+            f"Décrochage de pilotage constaté ({der_exercice}) : émissions constatées {der_ges_constate:.1f} t/an contre {der_ges_projete:.1f} t/an projetées ({der_ecart_ges:+.1f} t/an)."
         )
 
     preuves_ok = bool(dossier.get("preuves_validees", False))
@@ -796,6 +857,12 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     else:
         statut = "Défavorable / Non conforme"
 
+    # Trajectoire annuelle (incluant la courbe de suivi réalisé si activé)
+    map_suivi_ges: Dict[str, float] = {}
+    if suivi_actif:
+        for idx_s, s_row in enumerate(suivi_rows_in[:5], start=1):
+            map_suivi_ges[f"T+{idx_s}"] = round(max(0.0, float(s_row.get("GES constatés (t/an)", 0.0))), 1)
+
     rows_traj = []
     ges_n2 = round((ges_n3 + ges_n1) / 2.0, 1)
     for per, val in [("N-3", ges_n3), ("N-2", ges_n2), ("N-1", ges_n1), ("T0", ges_t0)]:
@@ -806,6 +873,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
             "Référentiel SNBC -4,2%/an (tCO2e)": round(ges_t0, 1),
             "Objectif déclaré (tCO2e)": round(ges_t0, 1),
             "Résiduel final (tCO2e)": round(val, 1),
+            "Suivi constaté (tCO2e)": round(val, 1) if suivi_actif and per == "T0" else None,
             "Apport + Emprunt (k€)": 0.0,
             "Économies / Coûts (k€)": 0.0,
             "Trésorerie cumulée (k€)": 0.0,
@@ -813,9 +881,9 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     solde_cum = 0.0
     annee_equilibre: Optional[str] = None
-    ramp = min(2, horizon)
     for y in range(1, horizon + 1):
-        frac = min(1.0, y / float(ramp)) if len(liste_dec) > 0 else 0.0
+        per_lbl = f"T+{y}"
+        frac = min(1.0, y / float(ramp_init)) if len(liste_dec) > 0 else 0.0
         g_dec = round(max(0.0, ges_t0 - ges_evites * frac), 1)
         c_y = round(g_dec * (part_comp_pct / 100.0), 1) if comp_active else 0.0
         g_res = round(max(0.0, g_dec - c_y), 1)
@@ -828,24 +896,22 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         solde_cum = round(solde_cum - sortie_inv + flux_exp, 1)
 
         if annee_equilibre is None and capex_net > 0 and solde_cum >= 0.0:
-            annee_equilibre = f"T+{y}"
+            annee_equilibre = per_lbl
 
         rows_traj.append({
-            "Période": f"T+{y}",
+            "Période": per_lbl,
             "Tendanciel (tCO2e)": round(ges_t0, 1),
             "Avec décisions (tCO2e)": g_dec,
             "Référentiel SNBC -4,2%/an (tCO2e)": g_snbc,
             "Objectif déclaré (tCO2e)": g_obj,
             "Résiduel final (tCO2e)": g_res,
+            "Suivi constaté (tCO2e)": map_suivi_ges.get(per_lbl),
             "Apport + Emprunt (k€)": sortie_inv,
             "Économies / Coûts (k€)": flux_exp,
             "Trésorerie cumulée (k€)": solde_cum,
         })
 
     df_traj = pd.DataFrame(rows_traj)
-
-    profil = dossier["profil_entite"]
-    p_info = PROFILS_ENTITE[profil]
     etalon_vals = p_info["etalon_scores"]
 
     axes_5 = [
@@ -897,9 +963,9 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         else f"Aucune compensation activée (reste pour neutralité carbone : {tonnes_neutralite:.1f} t/an, soit ~{cout_neutralite_ke:.1f} k€/an)."
     )
     suivi_txt = (
-        f"Suivi actif ({suivi_periode}) : GES réalisés {ges_realise_t:.1f} t/an vs projeté T+1 {ges_projete_t1:.1f} t/an (écart {ecart_ges_vs_projete_t:+.1f} t/an, réduction constatée -{reduction_constatee_pct:.1f} %, CAPEX engagé {capex_realise_ke:.0f} k€)."
+        f"Suivi multi-exercices actif ({len(suivi_comparatif)} exercice(s) ; dernier {der_exercice} : {der_ges_constate:.1f} t/an vs projeté {der_ges_projete:.1f} t/an, écart {der_ecart_ges:+.1f} t/an, CAPEX engagé {capex_realise_cum:.0f} k€)."
         if suivi_actif
-        else "Suivi N / N+1 non activé (audit ex-ante)."
+        else "Suivi N / N+1 / N+2 non activé (audit ex-ante)."
     )
 
     diag_defaut = (
@@ -907,7 +973,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         f"- Traçabilité des sources : flux/GES = {source_donnees} ; terrain = {source_terrain} ; objectif affiché = {source_obj} (-{obj_declare_pct:.0f} %) ; preuves validées = {'Oui' if preuves_ok else 'Non'}.\n"
         f"- État initial (T0) : {ges_t0:.0f} tCO2e/an (évolution rétrospective {var_retro_pct:+.1f} %), énergie {energie_t0:.0f} MWh/an (~{facture_t0_ke:.0f} k€/an), dette thermique {dette_th:.0f} k€.\n"
         f"- Positionnement SNBC ({horizon} ans) : réduction réelle projetée -{red_reelle_pct:.1f} % (-{rythme_reel_annuel_pct:.2f} %/an) vs SNBC -{cible_snbc_pct:.1f} % (-4,2 %/an).\n"
-        f"- Soutenabilité financière : CAPEX net {capex_net:.0f} k€ (apport {apport_ke:.0f} k€, emprunt {emprunt_ke:.0f} k€ soit {annuite_ke:.1f} k€/an sur {duree_emp} ans ; effort / facture T0 : {ratio_effort_facture_pct:.1f} %), gain/économie exploitation {flux_exploit_annuel_ke:+.1f} k€/an, solde annuel en phase d'emprunt {solde_annuel_emprunt_ke:+.1f} k€/an, trésorerie cumulée T+{horizon} : {solde_cum:+.1f} k€.\n"
+        f"- Soutenabilité financière (seuils {seuil_solde_ke:+.0f} k€/an & {seuil_effort_pct:.0f} %) : CAPEX net {capex_net:.0f} k€ (apport {apport_ke:.0f} k€, emprunt {emprunt_ke:.0f} k€ soit {annuite_ke:.1f} k€/an sur {duree_emp} ans ; effort / facture T0 : {ratio_effort_facture_pct:.1f} %), gain/économie exploitation {flux_exploit_annuel_ke:+.1f} k€/an, solde annuel phase emprunt {solde_annuel_emprunt_ke:+.1f} k€/an, trésorerie cumulée T+{horizon} : {solde_cum:+.1f} k€.\n"
         f"- Neutralité & Suivi : {comp_txt} | {suivi_txt}"
     )
 
@@ -957,18 +1023,19 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         "flux_exploit_annuel_ke": flux_exploit_annuel_ke,
         "solde_annuel_emprunt_ke": solde_annuel_emprunt_ke,
         "ratio_effort_facture_pct": ratio_effort_facture_pct,
+        "seuil_effort_pct": seuil_effort_pct,
+        "seuil_solde_ke": seuil_solde_ke,
         "annee_equilibre": annee_equilibre or "Non atteint sur l'horizon",
         "opex_total_var": opex_total_var,
         "solde_fin": solde_cum,
         "comp_active": comp_active,
         "suivi_actif": suivi_actif,
-        "suivi_periode": suivi_periode,
-        "ges_realise_t": ges_realise_t,
-        "energie_realise_mwh": energie_realise_mwh,
-        "capex_realise_ke": capex_realise_ke,
-        "ges_projete_t1": ges_projete_t1,
-        "reduction_constatee_pct": reduction_constatee_pct,
-        "ecart_ges_vs_projete_t": ecart_ges_vs_projete_t,
+        "suivi_comparatif": suivi_comparatif,
+        "der_exercice": der_exercice,
+        "der_ges_constate": der_ges_constate,
+        "der_ges_projete": der_ges_projete,
+        "der_ecart_ges": der_ecart_ges,
+        "capex_realise_cum": capex_realise_cum,
         "plafond_legal_actif": plafond_legal_actif,
         "score_brut": score_brut,
         "ret_rf": ret_rf,
@@ -1015,9 +1082,8 @@ def build_excel_export(dossier: Dict[str, Any], b: Dict[str, Any]) -> bytes:
         "Annuité emprunt (k€/an)": b["annuite_ke"],
         "Solde annuel phase emprunt (k€/an)": b["solde_annuel_emprunt_ke"],
         "Trésorerie cumulée fin horizon (k€)": b["solde_fin"],
-        "Suivi N/N+1 actif": "Oui" if b["suivi_actif"] else "Non",
-        "GES réalisés suivi (t/an)": b["ges_realise_t"] if b["suivi_actif"] else None,
-        "Écart vs projeté T+1 (t/an)": b["ecart_ges_vs_projete_t"] if b["suivi_actif"] else None,
+        "Suivi multi-exercices actif": "Oui" if b["suivi_actif"] else "Non",
+        "Dernier écart suivi (t/an)": b["der_ecart_ges"] if b["suivi_actif"] else None,
     }])
     df_dec = pd.DataFrame(dossier["decisions_liste"]) if dossier["decisions_liste"] else pd.DataFrame([{"Décision": "Aucune décision"}])
     with pd.ExcelWriter(buf, engine="openpyxl") as writer:
@@ -1026,6 +1092,8 @@ def build_excel_export(dossier: Dict[str, Any], b: Dict[str, Any]) -> bytes:
         df_dec.to_excel(writer, sheet_name="Decisions", index=False)
         pd.DataFrame(b["controles_reg"]).to_excel(writer, sheet_name="Risques_Reglementaires", index=False)
         pd.DataFrame(b["axes_5"]).to_excel(writer, sheet_name="5_Axes_Etalon", index=False)
+        if b["suivi_actif"] and b["suivi_comparatif"]:
+            pd.DataFrame(b["suivi_comparatif"]).to_excel(writer, sheet_name="Suivi_Realise_Projete", index=False)
     buf.seek(0)
     return buf.getvalue()
 
@@ -1055,12 +1123,17 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
     avis_html = "<br><br>".join(html.escape(p).replace("\n", "<br>") for p in b["avis_retenu"].split("\n\n"))
 
     suivi_block = ""
-    if b["suivi_actif"]:
+    if b["suivi_actif"] and b["suivi_comparatif"]:
+        rows_s = "".join(
+            f"<tr><td><strong>{html.escape(sr['Exercice'])}</strong></td><td>{sr['Projeté (t/an)']:.1f}</td>"
+            f"<td>{sr['Constaté (t/an)']:.1f}</td><td>{html.escape(sr['Écart (t/an)'])}</td>"
+            f"<td>{sr['CAPEX engagé (k€)']:.0f}</td></tr>"
+            for sr in b["suivi_comparatif"]
+        )
         suivi_block = (
-            f"<div class='box'><h2>Suivi d'exécution ({html.escape(b['suivi_periode'])})</h2>"
-            f"Émissions réalisées : <strong>{b['ges_realise_t']:.1f} t/an</strong> vs projeté T+1 : <strong>{b['ges_projete_t1']:.1f} t/an</strong> "
-            f"(écart : <strong>{b['ecart_ges_vs_projete_t']:+.1f} t/an</strong>, réduction constatée : <strong>-{b['reduction_constatee_pct']:.1f} %</strong>) • "
-            f"CAPEX engagé : <strong>{b['capex_realise_ke']:.0f} k€</strong>.</div>"
+            f"<div class='box' style='background:#fff;'><h2>Suivi multi-exercices (Réalisé vs Projeté)</h2>"
+            f"<table><thead><tr><th>Exercice</th><th>Projeté (t/an)</th><th>Constaté (t/an)</th><th>Écart</th><th>CAPEX (k€)</th></tr></thead>"
+            f"<tbody>{rows_s}</tbody></table></div>"
         )
 
     return f"""<!DOCTYPE html>
@@ -1614,6 +1687,30 @@ else:
         d["duree_emprunt_ans"] = f2.number_input("Durée de l'emprunt (années)", 1, 25, int(d["duree_emprunt_ans"]), 1, key=f"t4_fd_{d['id']}")
         d["taux_emprunt_pct"] = f3.number_input("Taux d'intérêt annuel (%)", 0.0, 12.0, float(d["taux_emprunt_pct"]), 0.25, key=f"t4_ft_{d['id']}")
 
+        with st.expander("Ajuster les seuils d'alerte de soutenabilité financière pour ce dossier"):
+            p_def = PROFILS_ENTITE[d["profil_entite"]]
+            sc1, sc2, sc3 = st.columns([1.2, 1.2, 0.8])
+            d["seuil_solde_annuel_ke"] = sc1.number_input(
+                "Seuil solde annuel phase emprunt (k€/an)",
+                min_value=-1000.0,
+                max_value=200.0,
+                value=float(d.get("seuil_solde_annuel_ke", p_def["seuil_solde_annuel_ke"])),
+                step=5.0,
+                key=f"t4_ssolde_{d['id']}",
+            )
+            d["seuil_effort_facture_pct"] = sc2.slider(
+                "Seuil effort annuel / facture énergie T0 (%)",
+                5.0,
+                120.0,
+                float(d.get("seuil_effort_facture_pct", p_def["seuil_effort_facture_pct"])),
+                5.0,
+                key=f"t4_seff_{d['id']}",
+            )
+            if sc3.button("Réinitialiser profil", key=f"t4_sreset_{d['id']}"):
+                d["seuil_solde_annuel_ke"] = float(p_def["seuil_solde_annuel_ke"])
+                d["seuil_effort_facture_pct"] = float(p_def["seuil_effort_facture_pct"])
+                st.rerun()
+
         b = evaluer_dossier(d)
         p_info = PROFILS_ENTITE[d["profil_entite"]]
 
@@ -1623,11 +1720,10 @@ else:
         k3.metric("CAPEX net / Annuité emprunt", f"{b['capex_net']:.0f} k€", f"{b['annuite_ke']:.1f} k€/an sur {b['duree_emp']} ans")
         k4.metric("Rythme réel vs SNBC", f"-{b['rythme_reel_annuel_pct']:.2f} %/an", f"Réf. SNBC : -{RYTHME_SNBC_ANNUEL_PCT:.1f} %/an")
 
-        # Bloc de soutenabilité financière
         s1, s2, s3, s4 = st.columns(4)
         s1.metric("Économies / Flux exploitation", f"{b['flux_exploit_annuel_ke']:+.1f} k€/an", "Positif = gain annuel")
-        s2.metric("Solde annuel (phase emprunt)", f"{b['solde_annuel_emprunt_ke']:+.1f} k€/an", "Économies - annuité")
-        s3.metric("Effort annuel / Facture T0", f"{b['ratio_effort_facture_pct']:.1f} %", f"Facture T0 : {b['facture_t0_ke']:.0f} k€/an")
+        s2.metric("Solde annuel (phase emprunt)", f"{b['solde_annuel_emprunt_ke']:+.1f} k€/an", f"Seuil : {b['seuil_solde_ke']:+.0f} k€/an")
+        s3.metric("Effort annuel / Facture T0", f"{b['ratio_effort_facture_pct']:.1f} %", f"Seuil : {b['seuil_effort_facture_pct']:.0f} %")
         s4.metric("Point d'équilibre cumulé", b["annee_equilibre"], f"Solde fin : {b['solde_fin']:+.0f} k€")
 
         if b["plafond_legal_actif"]:
@@ -1635,33 +1731,33 @@ else:
         else:
             st.info(f"**Synthèse du calcul :** {b['explication_note']}")
 
-        # Bloc Suivi réalisé vs projeté (N / N+1)
+        # --- SUIVI MULTI-ANNÉES (N, N+1, N+2) ---
         st.markdown("---")
-        with st.expander("Suivi d'exécution (Réalisé N / N+1 vs Projeté) — Pilotage du management", expanded=bool(d.get("suivi_actif", False))):
+        with st.expander("Suivi d'exécution multi-exercices (Réalisé N / N+1 / N+2 vs Projeté)", expanded=bool(d.get("suivi_actif", False))):
             d["suivi_actif"] = st.checkbox(
-                "Activer le suivi réalisé vs projeté pour vérifier l'exécution par la direction",
+                "Activer le suivi multi-exercices pour comparer les réalisations à la trajectoire projetée",
                 value=bool(d.get("suivi_actif", False)),
                 key=f"t4_sact_{d['id']}",
             )
             if d["suivi_actif"]:
-                sp1, sp2, sp3, sp4 = st.columns(4)
-                periodes_suivi = ["Année N (1er exercice de suivi)", "Année N+1 (2e exercice de suivi)"]
-                cur_sp = str(d.get("suivi_periode") or periodes_suivi[0])
-                d["suivi_periode"] = sp1.selectbox(
-                    "Exercice constaté",
-                    periodes_suivi,
-                    index=periodes_suivi.index(cur_sp) if cur_sp in periodes_suivi else 0,
-                    key=f"t4_sper_{d['id']}",
+                st.caption("Modifiez ou ajoutez les exercices constatés (ex. Année N, Année N+1, Année N+2) puis cliquez sur Enregistrer le suivi :")
+                df_suivi_edit = st.data_editor(
+                    pd.DataFrame(d["suivi_historique"]),
+                    num_rows="dynamic",
+                    use_container_width=True,
+                    key=f"t4_sed_{d['id']}",
                 )
-                d["ges_realise_t"] = sp2.number_input("Émissions GES constatées (tCO2e/an)", min_value=0.0, value=float(d.get("ges_realise_t", b["ges_projete_t1"])), step=10.0, key=f"t4_sges_{d['id']}")
-                d["energie_realise_mwh"] = sp3.number_input("Énergie constatée (MWh/an)", min_value=0.0, value=float(d.get("energie_realise_mwh", d["energie_t0_mwh"])), step=25.0, key=f"t4_sen_{d['id']}")
-                d["capex_realise_ke"] = sp4.number_input("CAPEX engagé à date (k€)", min_value=0.0, value=float(d.get("capex_realise_ke", 0.0)), step=10.0, key=f"t4_scap_{d['id']}")
+                if st.button("Enregistrer le suivi", key=f"t4_ssave_{d['id']}"):
+                    d["suivi_historique"] = df_suivi_edit.to_dict(orient="records")
+                    st.rerun()
 
                 b_suivi = evaluer_dossier(d)
-                m_s1, m_s2, m_s3 = st.columns(3)
-                m_s1.metric("Projeté à T+1 (référence)", f"{b_suivi['ges_projete_t1']:.1f} t/an")
-                m_s2.metric("Réalisé constaté", f"{b_suivi['ges_realise_t']:.1f} t/an", f"-{b_suivi['reduction_constatee_pct']:.1f} % vs T0")
-                m_s3.metric("Écart vs projeté (Réalisé - Cible)", f"{b_suivi['ecart_ges_vs_projete_t']:+.1f} t/an", "Négatif = en avance / sur cible")
+                st.markdown("**Comparatif Projeté vs Constaté par exercice**")
+                st.dataframe(pd.DataFrame(b_suivi["suivi_comparatif"]), use_container_width=True)
+                ms1, ms2, ms3 = st.columns(3)
+                ms1.metric(f"Dernier exercice ({b_suivi['der_exercice']})", f"{b_suivi['der_ges_constate']:.1f} t/an")
+                ms2.metric("Projeté correspondant", f"{b_suivi['der_ges_projete']:.1f} t/an")
+                ms3.metric("Écart constaté", f"{b_suivi['der_ecart_ges']:+.1f} t/an", "Négatif = en avance / sur cible")
                 b = b_suivi
 
         with st.expander("Référentiel pédagogique : sur quels critères les structures sont-elles notées ?", expanded=False):
@@ -1717,12 +1813,14 @@ else:
             ]
             if b["comp_active"]:
                 cols_c.append("Résiduel final (tCO2e)")
+            if b["suivi_actif"]:
+                cols_c.append("Suivi constaté (tCO2e)")
             st.line_chart(df_traj_idx[cols_c])
         with g2:
             st.subheader("Trajectoire Économique (k€ : Emprunt vs Économies)")
             st.line_chart(df_traj_idx[["Trésorerie cumulée (k€)", "Économies / Coûts (k€)", "Apport + Emprunt (k€)"]])
 
-        with st.expander("Voir le tableau chiffré année par année (Carbone, SNBC, Emprunt, Économies, Trésorerie)"):
+        with st.expander("Voir le tableau chiffré année par année (Carbone, SNBC, Suivi, Emprunt, Économies, Trésorerie)"):
             st.dataframe(b["df_traj"], use_container_width=True)
 
         st.markdown("---")
