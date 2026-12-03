@@ -16,6 +16,7 @@ except Exception:
 st.set_page_config(page_title="Archétype Vert — Audit, Trajectoire & Conformité", layout="wide")
 
 NOM_SOLUTION = "Archétype Vert"
+SURTITRE_SERIE = "SÉRIE ARCHÉTYPE • AUDIT, TRAJECTOIRE & CONFORMITÉ ENVIRONNEMENTALE"
 SIGNATURE_SOLUTION = "Mesurer la trajectoire environnementale face à la SNBC et aux normes. Éclairer chaque arbitrage."
 MENTION_IDENTITE = (
     "Archétype Vert — Audit environnemental rétrospectif, à date & prospectif "
@@ -286,6 +287,131 @@ NORMES: Dict[str, Dict[str, Any]] = {
         "environnemental": "Déconnexion entre la stratégie financière et la trajectoire environnementale.",
     },
 }
+
+
+# =============================================================================
+# STYLE & BANDEAU BLEU INSTITUTIONNEL SÉRIE ARCHÉTYPE
+# =============================================================================
+def inject_archetype_styles() -> None:
+    st.markdown(
+        """
+        <style>
+          .arch-banner {
+            background: linear-gradient(135deg, #172554 0%, #1e3a8a 60%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 20px 26px;
+            border-radius: 12px;
+            border-left: 6px solid #34d399;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+          }
+          .arch-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #93c5fd;
+            margin-bottom: 4px;
+          }
+          .arch-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 0 6px 0;
+            line-height: 1.2;
+          }
+          .arch-sub {
+            font-size: 13px;
+            color: #dbeafe;
+            margin: 0;
+            line-height: 1.45;
+          }
+          .arch-kpi-box {
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(191, 219, 254, 0.30);
+            border-radius: 10px;
+            padding: 12px 18px;
+            text-align: right;
+            min-width: 230px;
+          }
+          .arch-score {
+            font-size: 26px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.1;
+          }
+          .arch-delta {
+            font-size: 12px;
+            color: #bfdbfe;
+            margin-top: 3px;
+          }
+          .arch-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: #ecfdf5;
+            color: #065f46;
+          }
+          .arch-badge-warn {
+            background: #fffbeb;
+            color: #92400e;
+          }
+          .arch-badge-ko {
+            background: #fef2f2;
+            color: #991b1b;
+          }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_archetype_banner(
+    titre: str,
+    sous_titre: str,
+    score: Optional[float] = None,
+    ecart: Optional[float] = None,
+    statut: Optional[str] = None,
+) -> None:
+    t_esc = html.escape(titre)
+    st_esc = html.escape(sous_titre)
+    kicker_esc = html.escape(f"{SURTITRE_SERIE} — {NOM_SOLUTION.upper()}")
+
+    right_html = ""
+    if score is not None and ecart is not None and statut is not None:
+        st_clean = html.escape(statut)
+        badge_cls = "arch-badge"
+        if "Vigilance" in statut or "condition" in statut:
+            badge_cls = "arch-badge arch-badge-warn"
+        elif "Défavorable" in statut or "Non conforme" in statut:
+            badge_cls = "arch-badge arch-badge-ko"
+        right_html = (
+            f"<div class='arch-kpi-box'>"
+            f"<div class='arch-score'>{score:.1f} <span style='font-size:15px;font-weight:600;color:#bfdbfe;'>/ 100</span></div>"
+            f"<div class='arch-delta'>Écart vs seuil 65 : {ecart:+.1f} pt</div>"
+            f"<div class='{badge_cls}'>Avis : {st_clean}</div>"
+            f"</div>"
+        )
+
+    st.markdown(
+        f"<div class='arch-banner'>"
+        f"<div style='flex:1;min-width:280px;'>"
+        f"<div class='arch-kicker'>{kicker_esc}</div>"
+        f"<div class='arch-title'>{t_esc}</div>"
+        f"<div class='arch-sub'>{st_esc}</div>"
+        f"</div>"
+        f"{right_html}"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
 
 
 # =============================================================================
@@ -1435,7 +1561,7 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
 <style>
   @page {{ size: A4; margin: 12mm; }}
   body {{ font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 18px; font-size: 11px; line-height: 1.4; }}
-  .hdr {{ display: flex; justify-content: space-between; align-items: center; background: #1e3a8a; color: #fff; padding: 14px 18px; border-radius: 8px; margin-bottom: 12px; }}
+  .hdr {{ display: flex; justify-content: space-between; align-items: center; background: #1e3a8a; border-left: 6px solid #34d399; color: #fff; padding: 14px 18px; border-radius: 8px; margin-bottom: 12px; }}
   .box {{ border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #f8fafc; margin-bottom: 10px; }}
   h2 {{ margin: 0 0 6px 0; font-size: 12px; color: #1e3a8a; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 10px; background: #fff; }}
@@ -1444,7 +1570,7 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
 </style></head><body>
   <div class="hdr">
     <div>
-      <div style="font-size:10px;color:#bfdbfe;text-transform:uppercase;">{html.escape(NOM_SOLUTION)} • RAPPORT TBI-RU (CALIBRAGE SECTORIEL &amp; SNBC)</div>
+      <div style="font-size:10px;color:#93c5fd;font-weight:700;text-transform:uppercase;">SÉRIE ARCHÉTYPE • {html.escape(NOM_SOLUTION.upper())} — RAPPORT TBI-RU</div>
       <div style="font-size:18px;font-weight:800;margin:3px 0;">{nom}</div>
       <div style="color:#dbeafe;">{profil} • {taille_h} • Réduction réelle : -{b['red_reelle_pct']:.1f}% vs SNBC -{b['cible_snbc_pct']:.1f}% • CAPEX net : {b['capex_net']:.0f} k€</div>
     </div>
@@ -1478,8 +1604,10 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
 
 
 # =============================================================================
-# INITIALISATION & BARRE LATÉRALE
+# INITIALISATION, STYLE & BARRE LATÉRALE
 # =============================================================================
+inject_archetype_styles()
+
 if "dossiers_vert" not in st.session_state:
     sb_init = init_supabase_client()
     loaded = load_vert_from_supabase(sb_init)
@@ -1489,8 +1617,14 @@ if "active_vert_id" not in st.session_state:
     st.session_state.active_vert_id = st.session_state.dossiers_vert[0]["id"]
 
 sb_client = init_supabase_client()
-st.sidebar.title(NOM_SOLUTION)
-st.sidebar.caption(SIGNATURE_SOLUTION)
+st.sidebar.markdown(
+    "<div style='background:#1e3a8a;color:#fff;padding:12px 14px;border-radius:8px;border-left:4px solid #34d399;margin-bottom:10px;'>"
+    "<div style='font-size:10px;color:#93c5fd;font-weight:700;letter-spacing:0.06em;'>SÉRIE ARCHÉTYPE</div>"
+    f"<div style='font-size:18px;font-weight:800;'>{html.escape(NOM_SOLUTION)}</div>"
+    f"<div style='font-size:11.5px;color:#dbeafe;margin-top:3px;'>{html.escape(SIGNATURE_SOLUTION)}</div>"
+    "</div>",
+    unsafe_allow_html=True,
+)
 if sb_client is not None:
     st.sidebar.success("Connecté à Supabase Cloud")
 else:
@@ -1547,10 +1681,9 @@ st.sidebar.caption(MENTION_IDENTITE)
 # VUE 3 : RÉFÉRENTIEL MÉTHODOLOGIQUE & LEXIQUE
 # =============================================================================
 if vue_active == "Référentiel méthodologique & Lexique":
-    st.title("Référentiel méthodologique & Lexique")
-    st.info(
-        "Ce référentiel synthétise les principes d'évaluation, les règles de calibrage sectoriel et les définitions "
-        "réglementaires mobilisés par Archétype Vert."
+    render_archetype_banner(
+        "Référentiel méthodologique & Lexique",
+        "Principes directeurs de la notation normative, calibrage sectoriel et définitions réglementaires.",
     )
 
     st.subheader("1. Principes directeurs de la notation")
@@ -1586,8 +1719,10 @@ if vue_active == "Référentiel méthodologique & Lexique":
 # VUE 2 : PORTEFEUILLE MULTI-PROFILS
 # =============================================================================
 elif vue_active == "Portefeuille multi-profils":
-    st.title(f"{NOM_SOLUTION} — Portefeuille comparatif")
-    st.caption("Vue consolidée des dossiers audités avec gabarit, origine des données et note normative sur 100.")
+    render_archetype_banner(
+        f"{NOM_SOLUTION} — Portefeuille comparatif",
+        "Vue consolidée des dossiers audités sur la grille normative (SNBC -4,2 %/an, planchers légaux & calibrage par gabarit).",
+    )
     rows_pf = []
     for i, item in enumerate(st.session_state.dossiers_vert):
         ds = sanitize_dossier(item, i + 1)
@@ -1608,7 +1743,7 @@ elif vue_active == "Portefeuille multi-profils":
 
 
 # =============================================================================
-# VUE 1 : AUDIT & SIMULATION (4 ONGLETS)
+# VUE 1 : AUDIT & SIMULATION (AVEC BANDEAU BLEU SIGNATURE)
 # =============================================================================
 else:
     idx_d = next((i for i, x in enumerate(st.session_state.dossiers_vert) if x["id"] == st.session_state.active_vert_id), 0)
@@ -1616,19 +1751,18 @@ else:
     st.session_state.dossiers_vert[idx_d] = d
     bilan_top = evaluer_dossier(d)
 
-    top_l, top_r1, top_r2 = st.columns([2.2, 0.9, 0.9])
-    with top_l:
-        st.title(f"{d['nom_cible']}")
-        st.caption(
-            f"**{d['profil_entite']}** • **{bilan_top['taille_lbl'].split(' (')[0]}** • NAF : **{d['code_naf']}** • "
-            f"Origine : **{bilan_top['source_donnees']}** ({'Preuves validées' if d['preuves_validees'] else 'À auditer'})"
-        )
-    with top_r1:
-        st.metric("Note normative calibrée", f"{bilan_top['score_pondere']:.1f} / 100", f"{bilan_top['ecart_seuil']:+.1f} pt vs seuil 65")
-    with top_r2:
-        st.metric("Avis expert (amont comité)", bilan_top["statut"])
-
-    st.markdown("---")
+    sous_titre_dossier = (
+        f"{d['profil_entite']} • {bilan_top['taille_lbl'].split(' (')[0]} • "
+        f"NAF {d['code_naf']} (CP {d['code_postal']}) • "
+        f"Source : {bilan_top['source_donnees']} ({'Preuves validées' if d['preuves_validees'] else 'À auditer'})"
+    )
+    render_archetype_banner(
+        titre=d["nom_cible"],
+        sous_titre=sous_titre_dossier,
+        score=bilan_top["score_pondere"],
+        ecart=bilan_top["ecart_seuil"],
+        statut=bilan_top["statut"],
+    )
 
     t1, t2, t3, t4 = st.tabs([
         "1. Profil, Gabarit & Données (T0)",
@@ -1884,7 +2018,6 @@ else:
             en_base = max(0.0, float(d["energie_t0_mwh"]))
             ges_base = max(0.0, float(d["ges_brut_t0_t"]))
 
-            # Gains énergétiques (chauffage : ~7 % par °C sur la part thermique + extinction sur le reste électrique)
             mwh_chauf_evites = en_base * (part_therm_pct / 100.0) * (deg_chauf * 0.07)
             mwh_elec_evites = en_base * (1.0 - part_therm_pct / 100.0) * (ext_elec_pct / 100.0)
             p_mwh = round(mwh_chauf_evites + mwh_elec_evites, 1)
@@ -1892,7 +2025,6 @@ else:
             fe_th = 245.0 if "Gaz naturel" in vect_sob else (150.0 if "Mixte" in vect_sob else 55.0)
             ges_en_evites = (mwh_chauf_evites * fe_th + mwh_elec_evites * 55.0) / 1000.0
 
-            # Gains mobilité & achats estimés sur les données disponibles (ou part résiduelle du bilan GES T0)
             ges_mob_ref = (float(d.get("est_carburant_l", 0.0)) * float(d.get("fe_carburant_kg_l", 2.7))) / 1000.0
             if d.get("methode_saisie") != METHODES_SAISIE[2] or ges_mob_ref <= 0:
                 ges_mob_ref = ges_base * 0.25
@@ -1907,7 +2039,6 @@ else:
             p_ges = round(ges_en_evites + ges_mob_evites + ges_ach_evites, 1)
             p_capex = 0.0
             p_cofin = 0.0
-            # Économie directe d'exploitation hors facture énergétique (carburants non consommés + achats évités)
             eco_carb_ke = ges_mob_evites * 0.55
             eco_ach_ke = ach_base_ke * (sob_ach_pct / 100.0) * 0.25
             p_opex = round(-(eco_carb_ke + eco_ach_ke), 1)
