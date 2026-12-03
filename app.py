@@ -581,7 +581,6 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     # --- NIVEAU 2 : RÉFÉRENTIEL SCIENTIFIQUE SNBC / SBTi (-4,2 % / an) ---
     cible_snbc_pct = round(min(90.0, RYTHME_SNBC_ANNUEL_PCT * horizon), 1)
-    ges_cible_snbc_t = round(max(0.0, ges_t0 * (1.0 - cible_snbc_pct / 100.0)), 1)
 
     # --- NIVEAU 3 : OBJECTIF DÉCLARÉ PAR L'ACTEUR (TEST DE CRÉDIBILITÉ) ---
     obj_declare_pct = float(dossier.get("objectif_reduction_ges_pct", 30.0))
@@ -635,7 +634,6 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
             "Risque économique": meta["economique"] if etat in ("Partiel", "Non") else "Sans objet",
         })
 
-    # Vérification croisée Décret Tertiaire vs économies d'énergie réelles
     etat_tertiaire = str(dossier.get("reg_decret_tertiaire", "Partiel"))
     cible_tertiaire_prorata = min(40.0, round(3.5 * horizon, 1))
     if etat_tertiaire in ("Oui", "Partiel") and energie_t0 >= 400.0 and gain_energie_pct < (cible_tertiaire_prorata * 0.5):
@@ -648,7 +646,6 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     if dette_th > 800.0 and part_verte < 40.0:
         red_flags.append("Dette thermique lourde (> 800 k€) sans part verte d'investissement suffisante (< 40 %).")
 
-    # Test de crédibilité managériale (Niveau 3 : Objectif déclaré vs SNBC et vs Réel)
     if obj_declare_pct + 3.0 < cible_snbc_pct:
         vigilances.append(
             f"Ambition déclarée sous-dimensionnée : l'objectif fixé par l'entité (-{obj_declare_pct:.0f} %) est inférieur à l'étalon scientifique SNBC (-{cible_snbc_pct:.1f} % sur {horizon} ans)."
@@ -668,32 +665,25 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     preuves_ok = bool(dossier.get("preuves_validees", False))
 
-    # --- CALCUL DES 5 AXES SUR DES RÉFÉRENTIELS OBJECTIFS (ET NON SUR L'AUTO-OBJECTIF) ---
-    # Axe 1 : Carbone & Trajectoire -> étalonné sur le rythme SNBC (-4,2 %/an)
+    # --- CALCUL DES 5 AXES SUR DES RÉFÉRENTIELS OBJECTIFS ---
     axe_carbone_t0 = max(25.0, min(85.0, 55.0 - var_retro_pct * 1.2))
     ratio_snbc = (rythme_reel_annuel_pct / RYTHME_SNBC_ANNUEL_PCT) if RYTHME_SNBC_ANNUEL_PCT > 0 else 0.0
-    # 0 %/an -> ~35/100 | 2,1 %/an (moitié SNBC) -> ~62/100 | 4,2 %/an (100% SNBC) -> 86/100 | >= 5 %/an -> 94/100
     axe_carbone_proj = max(25.0, min(95.0, 35.0 + ratio_snbc * 51.0 - (var_retro_pct * 0.3 if var_retro_pct > 0 else -3.0)))
 
-    # Axe 2 : Énergie & Bâti -> étalonné sur le Décret Tertiaire (-40 %), la part verte et la dette thermique
     malus_dette = 15.0 if dette_th > 1500.0 else (7.0 if dette_th > 600.0 else 0.0)
     axe_energie_t0 = max(25.0, min(85.0, 48.0 + part_verte * 0.35 - malus_dette))
     axe_energie_proj = max(25.0, min(95.0, axe_energie_t0 + min(35.0, gain_energie_pct * 0.9)))
 
-    # Axe 3 : Ressources, Déchets & Foncier -> étalonné sur Loi AGEC (>= 70 % valo) et ZAN (sobriété foncière)
     axe_ress_t0 = max(25.0, min(92.0, 0.50 * float(dossier.get("taux_valorisation_dechets_pct", 50.0)) + 0.40 * float(dossier.get("sobriete_fonciere_pct", 60.0)) + 5.0))
     bonus_ress = 7.0 if any(k in str(x.get("type_decision", "")).lower() for x in liste_dec for k in ("circulaire", "réemploi", "foncier", "achats")) else 0.0
     axe_ress_proj = min(95.0, axe_ress_t0 + bonus_ress)
 
-    # Axe 4 : Conformité aux normes obligatoires -> plancher légal strict
     axe_normes_t0 = max(15.0, 90.0 - nb_non * 25.0 - nb_part * 9.0)
     axe_normes_proj = min(95.0, axe_normes_t0 + (5.0 if len(liste_dec) > 0 and nb_non == 0 else 0.0))
 
-    # Axe 5 : Preuves, Gouvernance & Fiabilité
     axe_preuves_t0 = 85.0 if preuves_ok else 45.0
     axe_preuves_proj = 90.0 if (preuves_ok and abs(red_reelle_pct - obj_declare_pct) <= 8.0) else (80.0 if preuves_ok else 50.0)
 
-    # Base pondérée sur les 4 piliers opérationnels + Preuves
     score_brut = round(
         0.30 * axe_carbone_proj
         + 0.25 * axe_energie_proj
@@ -709,7 +699,6 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     total_ret = round(ret_rf + ret_vig + ret_prv, 1)
 
     score_avant_plafond = round(max(0.0, min(100.0, score_brut - total_ret)), 1)
-    # VERROU LÉGAL : si au moins une norme obligatoire est en statut "Non", la note est plafonnée à 59/100 (sous le seuil positif de 65)
     plafond_legal_actif = nb_non > 0
     score_pondere = min(59.0, score_avant_plafond) if plafond_legal_actif else score_avant_plafond
     ecart_seuil = round(score_pondere - SEUIL_POSITIF, 1)
@@ -752,7 +741,6 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     else:
         statut = "Défavorable / Non conforme"
 
-    # Trajectoire annuelle (incluant la courbe normative SNBC)
     rows_traj = []
     ges_n2 = round((ges_n3 + ges_n1) / 2.0, 1)
     for per, val in [("N-3", ges_n3), ("N-2", ges_n2), ("N-1", ges_n1), ("T0", ges_t0)]:
@@ -804,7 +792,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
     axes_5 = [
         {
             "Axe": "1. Carbone & Trajectoire (poids 30 %)",
-            "Critère d'évaluation": f"Rythme annuel face à la SNBC (-{RYTHME_SNBC_ANNUEL_PCT}%/an)",
+            "Critere": f"Rythme annuel face à la SNBC (-{RYTHME_SNBC_ANNUEL_PCT}%/an)",
             "T0 (/100)": round(axe_carbone_t0, 1),
             "Projeté (/100)": round(axe_carbone_proj, 1),
             "Évolution": f"{axe_carbone_proj - axe_carbone_t0:+.1f} pt",
@@ -812,7 +800,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         },
         {
             "Axe": "2. Énergie & Bâti (poids 25 %)",
-            "Critère d'évaluation": "Cible Décret Tertiaire (-40 %), part verte & dette thermique",
+            "Critere": "Cible Décret Tertiaire (-40 %), part verte & dette thermique",
             "T0 (/100)": round(axe_energie_t0, 1),
             "Projeté (/100)": round(axe_energie_proj, 1),
             "Évolution": f"{axe_energie_proj - axe_energie_t0:+.1f} pt",
@@ -820,7 +808,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         },
         {
             "Axe": "3. Conformité légale (poids 20 %)",
-            "Critère d'évaluation": "Respect strict OPERAT, Audit énergie, BACS, DNSH & Budget Vert",
+            "Critere": "Respect strict OPERAT, Audit énergie, BACS, DNSH & Budget Vert",
             "T0 (/100)": round(axe_normes_t0, 1),
             "Projeté (/100)": round(axe_normes_proj, 1),
             "Évolution": f"{axe_normes_proj - axe_normes_t0:+.1f} pt",
@@ -828,7 +816,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         },
         {
             "Axe": "4. Ressources & Foncier (poids 15 %)",
-            "Critère d'évaluation": "Valorisation matière (Loi AGEC >= 70 %) & sobriété foncière (ZAN)",
+            "Critere": "Valorisation matière (Loi AGEC >= 70 %) & sobriété foncière (ZAN)",
             "T0 (/100)": round(axe_ress_t0, 1),
             "Projeté (/100)": round(axe_ress_proj, 1),
             "Évolution": f"{axe_ress_proj - axe_ress_t0:+.1f} pt",
@@ -836,7 +824,7 @@ def evaluer_dossier(dossier: Dict[str, Any]) -> Dict[str, Any]:
         },
         {
             "Axe": "5. Preuves & Crédibilité (poids 10 %)",
-            "Critère d'évaluation": "Bilans audités & cohérence entre objectif affiché et actions financées",
+            "Critere": "Bilans audités & cohérence entre objectif affiché et actions financées",
             "T0 (/100)": round(axe_preuves_t0, 1),
             "Projeté (/100)": round(axe_preuves_proj, 1),
             "Évolution": f"{axe_preuves_proj - axe_preuves_t0:+.1f} pt",
@@ -959,7 +947,7 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
     p_info = PROFILS_ENTITE[dossier["profil_entite"]]
 
     rows_axes = "".join(
-        f"<tr><td><strong>{html.escape(ax['Axe'])}</strong><br><span style='color:#64748b;font-size:9.5px;'>{html.escape(ax['Critère d\'évaluation'])}</span></td>"
+        f"<tr><td><strong>{html.escape(ax['Axe'])}</strong><br><span style='color:#64748b;font-size:9.5px;'>{html.escape(ax['Critere'])}</span></td>"
         f"<td>{ax['T0 (/100)']:.1f}</td><td><strong>{ax['Projeté (/100)']:.1f}</strong> ({html.escape(ax['Évolution'])})</td>"
         f"<td>{ax['Étalon 90+ (/100)']:.0f}</td></tr>"
         for ax in b["axes_5"]
@@ -1213,7 +1201,7 @@ else:
             )
 
     # -------------------------------------------------------------------------
-    # ONGLET 2 : DÉCISIONS PARAMÉTRIQUES (CLÉS UNIQUES CORRIGÉES) & NEUTRALITÉ
+    # ONGLET 2 : DÉCISIONS PARAMÉTRIQUES & NEUTRALITÉ
     # -------------------------------------------------------------------------
     with t2:
         ev_live = evaluer_dossier(d)
@@ -1414,7 +1402,6 @@ else:
         else:
             st.info(f"**Synthèse du calcul :** {b['explication_note']}")
 
-        # ENCART PÉDAGOGIQUE COMPLET SUR LES CRITÈRES DE NOTATION & ÉTALONS 90+
         with st.expander("Référentiel pédagogique : sur quels critères les structures sont-elles notées ?", expanded=True):
             ped1, ped2 = st.columns([1.15, 1.0])
             with ped1:
@@ -1437,7 +1424,6 @@ else:
                 ])
                 st.dataframe(df_pass, use_container_width=True)
 
-        # LECTURE CLAIRE DES 5 AXES SUR 100 (JAUGES INDIVIDUELLES + TABLEAU COMPARATIF)
         st.markdown("---")
         st.subheader("Positionnement sur les 5 axes (sur 100 : T0 -> Projeté face à l'Étalon 90+)")
         st.caption("Chaque barre ci-dessous est graduée de 0 à 100 (aucun empilement) pour comparer la situation actuelle T0, l'effet de vos décisions et le niveau d'un acteur étalon.")
@@ -1456,7 +1442,6 @@ else:
         with ax_right:
             st.dataframe(pd.DataFrame(b["axes_5"]), use_container_width=True)
 
-        # DOUBLE TRAJECTOIRE CARBONE & ÉCONOMIQUE
         st.markdown("---")
         df_traj_idx = b["df_traj"].set_index("Période")
         g1, g2 = st.columns(2)
@@ -1478,7 +1463,6 @@ else:
         with st.expander("Voir le tableau chiffré année par année (Carbone, SNBC, Emprunt, Économies, Trésorerie)"):
             st.dataframe(b["df_traj"], use_container_width=True)
 
-        # CONDITIONS CUMULATIVES & ALERTES
         st.markdown("---")
         st.subheader("4 Conditions cumulatives de validation, Red Flags & Vigilances")
         c_col1, c_col2 = st.columns(2)
@@ -1494,7 +1478,6 @@ else:
             for vg in b["vigilances"]:
                 st.warning(f"Vigilance : {vg}")
 
-        # TEXTES MODIFIABLES & LIVRABLES
         st.markdown("---")
         st.subheader("Textes modifiables & Livrables comité")
         if not str(d.get("diagnostic_editable") or "").strip():
