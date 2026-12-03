@@ -149,7 +149,6 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "ges_retro_n1_t": 585.0,
             "conso_retro_n3_mwh": 1450.0,
             "conso_retro_n1_mwh": 1380.0,
-            # Estimation rapide depuis données d'activité (quand pas de bilan GES)
             "est_elec_mwh": 650.0,
             "est_gaz_mwh": 700.0,
             "est_carburant_l": 35000.0,
@@ -158,7 +157,6 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "fe_gaz_kg_mwh": 227.0,
             "fe_carburant_kg_l": 2.7,
             "fe_achats_kg_ke": 280.0,
-            # État des lieux à date (T0)
             "ges_brut_t0_t": 612.0,
             "energie_t0_mwh": 1350.0,
             "prix_energie_eur_mwh": 125.0,
@@ -167,7 +165,6 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
             "taux_valorisation_dechets_pct": 68.0,
             "sobriete_fonciere_pct": 80.0,
             "preuves_validees": False,
-            # Mode décision & liste de décisions
             "horizon_ans": 5,
             "mode_decisions": "Avec décisions",
             "decisions_liste": [
@@ -195,12 +192,10 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
                 },
             ],
             "objectif_reduction_ges_pct": 25.0,
-            # Compensation encadrée
             "compensation_active": False,
             "part_compensee_objectif_pct": 0.0,
             "cout_compensation_eur_t": 45.0,
             "qualite_compensation_ok": True,
-            # Conformité réglementaire
             "reg_decret_tertiaire": "Partiel",
             "reg_audit_sme_energie": "Partiel",
             "reg_decret_bacs": "Non applicable",
@@ -364,6 +359,49 @@ def save_vert_to_supabase(client: Any, dossier: Dict[str, Any], bilan: Dict[str,
         return False
 
 
+def render_bandeau_bleu(dossier: Dict[str, Any], bilan: Optional[Dict[str, Any]] = None) -> None:
+    nom = html.escape(str(dossier.get("nom_cible", "Dossier")))
+    profil = html.escape(str(dossier.get("profil_entite", "Collectivité territoriale")))
+    naf = html.escape(str(dossier.get("code_naf", "")))
+    cp = html.escape(str(dossier.get("code_postal", "")))
+
+    badge_droite = ""
+    if bilan is not None:
+        score = float(bilan["score_pondere"])
+        ecart = float(bilan["ecart_seuil"])
+        statut = html.escape(str(bilan["statut"]))
+        badge_droite = (
+            f'<div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); '
+            f'border-radius: 10px; padding: 10px 16px; text-align: right; min-width: 185px;">'
+            f'<div style="font-size: 22px; font-weight: 800; color: #ffffff; line-height: 1.1;">{score:.1f} / 100</div>'
+            f'<div style="font-size: 11.5px; color: #dbeafe; margin-top: 2px;">Écart seuil : <strong>{ecart:+.1f} pt</strong></div>'
+            f'<div style="font-size: 11.5px; font-weight: 700; color: #ffffff; margin-top: 4px;">Avis expert : {statut}</div>'
+            f'</div>'
+        )
+
+    bandeau_html = (
+        f'<div style="background: linear-gradient(120deg, #0f294a 0%, #1d4ed8 58%, #2563eb 100%); '
+        f'color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 16px; '
+        f'box-shadow: 0 6px 18px rgba(15, 41, 74, 0.16); display: flex; justify-content: space-between; '
+        f'align-items: center; gap: 16px; flex-wrap: wrap;">'
+        f'<div style="flex: 1; min-width: 260px;">'
+        f'<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; '
+        f'color: #bfdbfe;">{html.escape(NOM_SOLUTION)} • TRAJECTOIRE, NORMES, OBJECTIFS &amp; COMPENSATION</div>'
+        f'<div style="font-size: 22px; font-weight: 800; margin: 4px 0 4px 0; color: #ffffff;">'
+        f'{nom} <span style="font-size: 14px; font-weight: 500; color: #dbeafe;">({profil})</span></div>'
+        f'<div style="font-size: 12px; font-style: italic; color: #eff6ff; margin-bottom: 6px;">'
+        f'{html.escape(SIGNATURE_SOLUTION)}</div>'
+        f'<div style="font-size: 12px; color: #dbeafe;">'
+        f'NAF : <strong style="color:#ffffff;">{naf}</strong> • '
+        f'CP : <strong style="color:#ffffff;">{cp}</strong> • '
+        f'Seuil positif : <strong style="color:#ffffff;">{SEUIL_POSITIF:.0f}/100</strong></div>'
+        f'</div>'
+        f'{badge_droite}'
+        f'</div>'
+    )
+    st.markdown(bandeau_html, unsafe_allow_html=True)
+
+
 def estimer_ges_activite(dossier: Dict[str, Any]) -> float:
     ges_kg = (
         max(0.0, float(dossier.get("est_elec_mwh", 0.0))) * max(0.0, float(dossier.get("fe_elec_kg_mwh", 55.0)))
@@ -442,8 +480,6 @@ def calculer_vert(dossier: Dict[str, Any]) -> Dict[str, Any]:
 
     gain_energie_opex_ke = round((cons["gain_energie_mwh"] * prix_mwh) / 1000.0, 1)
     opex_total_var_ke = round(cons["opex_var_annuel"] - gain_energie_opex_ke, 1)
-    economie_opex_annuelle_ke = round(max(0.0, -opex_total_var_ke), 1)
-    retour_financier_ans = round(cons["capex_net"] / economie_opex_annuelle_ke, 1) if economie_opex_annuelle_ke > 0 and cons["capex_net"] > 0 else 0.0
 
     ges_cumules_evites = cons["ges_evites_net"] * horizon
     cout_abattement_eur_t = round((cons["capex_net"] * 1000.0) / ges_cumules_evites, 0) if ges_cumules_evites > 0 and cons["capex_net"] > 0 else 0.0
@@ -475,7 +511,6 @@ def calculer_vert(dossier: Dict[str, Any]) -> Dict[str, Any]:
         "gain_mwh": cons["gain_energie_mwh"],
         "gain_energie_opex_ke": gain_energie_opex_ke,
         "opex_total_var_ke": opex_total_var_ke,
-        "retour_financier_ans": retour_financier_ans,
         "cout_abattement_eur_t": cout_abattement_eur_t,
         "obj_red_pct": obj_red_pct,
         "ges_cible_horizon_t": ges_cible_horizon_t,
