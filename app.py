@@ -1,5 +1,6 @@
 import html
 import io
+import json
 import os
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Tuple
@@ -14,6 +15,15 @@ except Exception:
 
 
 st.set_page_config(page_title="Archétype Vert — Audit, Trajectoire & Conformité", layout="wide")
+
+from auth_portail import exiger_connexion
+
+utilisateur = exiger_connexion(
+    plateforme_slug="archetype_vert",
+    titre_plateforme="ARCHÉTYPE VERT",
+)
+user_email = (utilisateur.get("email") or "").strip().lower()
+est_admin = bool(utilisateur.get("est_admin", False))
 
 NOM_SOLUTION = "Archétype Vert"
 SURTITRE_SERIE = "SÉRIE ARCHÉTYPE • AUDIT, TRAJECTOIRE & CONFORMITÉ ENVIRONNEMENTALE"
@@ -880,18 +890,26 @@ def default_dossiers_vert() -> List[Dict[str, Any]]:
     return [sanitize_dossier(x, i + 1) for i, x in enumerate(raw_list)]
 
 
-def load_vert_from_supabase(client: Any) -> Optional[List[Dict[str, Any]]]:
-    if client is None:
+def load_vert_from_supabase(client: Any, owner_email: str) -> Optional[List[Dict[str, Any]]]:
+    if client is None or not owner_email:
         return None
     try:
-        resp = client.table("archetype_vert").select("*").execute()
+        resp = (
+            client.table("sauvegardes_outils")
+            .select("id, nom_dossier, donnees, updated_at")
+            .eq("plateforme_slug", "archetype_vert")
+            .eq("owner_email", owner_email.strip().lower())
+            .order("updated_at", desc=True)
+            .execute()
+        )
         rows = getattr(resp, "data", None)
         if not rows:
             return None
         dossiers: List[Dict[str, Any]] = []
         for idx, r in enumerate(rows):
-            p = r.get("payload")
-            if isinstance(p, dict) and (p.get("nom_cible") or p.get("nom")):
+            p = r.get("donnees")
+            if isinstance(p, dict) and (p.get("nom_cible") or r.get("nom_dossier")):
+                p.setdefault("nom_cible", r.get("nom_dossier"))
                 p["id"] = str(r.get("id", p.get("id", f"v-{idx+1}")))
                 dossiers.append(sanitize_dossier(p, idx + 1))
         return dossiers if dossiers else None
@@ -899,21 +917,21 @@ def load_vert_from_supabase(client: Any) -> Optional[List[Dict[str, Any]]]:
         return None
 
 
-def save_vert_to_supabase(client: Any, dossier: Dict[str, Any], bilan: Dict[str, Any]) -> bool:
-    if client is None:
+def save_vert_to_supabase(client: Any, owner_email: str, dossier: Dict[str, Any]) -> bool:
+    if client is None or not owner_email:
         return False
+    payload_clean = json.loads(json.dumps(dossier, default=str))
     row = {
-        "nom_cible": dossier["nom_cible"],
-        "profil_entite": dossier["profil_entite"],
-        "code_naf": dossier["code_naf"],
-        "score_pondere": bilan["score_pondere"],
-        "statut_evaluation": bilan["statut"],
-        "payload": dossier,
-        "avis_retenu": bilan["avis_retenu"],
+        "plateforme_slug": "archetype_vert",
+        "owner_email": owner_email.strip().lower(),
+        "nom_dossier": str(dossier["nom_cible"]).strip(),
+        "donnees": payload_clean,
         "updated_at": datetime.utcnow().isoformat(),
     }
     try:
-        client.table("archetype_vert").upsert(row, on_conflict="nom_cible").execute()
+        client.table("sauvegardes_outils").upsert(
+            row, on_conflict="plateforme_slug,owner_email,nom_dossier"
+        ).execute()
         return True
     except Exception:
         return False
@@ -1608,10 +1626,12 @@ def build_tbi_ru_html(dossier: Dict[str, Any], b: Dict[str, Any]) -> str:
 # =============================================================================
 inject_archetype_styles()
 
-if "dossiers_vert" not in st.session_state:
+if "dossiers_vert" not in st.session_state or st.session_state.get("vert_owner_email") != user_email:
     sb_init = init_supabase_client()
-    loaded = load_vert_from_supabase(sb_init)
+    loaded = load_vert_from_supabase(sb_init, user_email)
     st.session_state.dossiers_vert = loaded if loaded else default_dossiers_vert()
+    st.session_state.vert_owner_email = user_email
+    st.session_state.active_vert_id = st.session_state.dossiers_vert[0]["id"]
 
 if "active_vert_id" not in st.session_state:
     st.session_state.active_vert_id = st.session_state.dossiers_vert[0]["id"]
@@ -1626,7 +1646,7 @@ st.sidebar.markdown(
     unsafe_allow_html=True,
 )
 if sb_client is not None:
-    st.sidebar.success("Connecté à Supabase Cloud")
+    st.sidebar.success(f"Sauvegarde active ({user_email})")
 else:
     st.sidebar.info("Mode Démo Local actif")
 
@@ -1672,6 +1692,35 @@ with st.sidebar.expander("Lexique réglementaire & technique"):
         "- **CAPEX net** : investissement après déduction des aides (CEE, ADEME, Fonds Vert).\n"
         "- **Effet rebond** : abattement de prudence appliqué aux gains théoriques."
     )
+
+if est_admin and sb_client is not None:
+    with st.sidebar.expander("🛡️ Admin — Tous les dossiers"):
+        try:
+            tous_adm = (
+                sb_client.table("sauvegardes_outils")
+                .select("id, owner_email, nom_dossier, updated_at")
+                .eq("plateforme_slug", "archetype_vert")
+                .order("updated_at", desc=True)
+                .execute()
+                .data
+                or []
+            )
+            if not tous_adm:
+                st.caption("Aucun dossier enregistré sur Archétype Vert.")
+            else:
+                df_adm = pd.DataFrame(tous_adm)[["owner_email", "nom_dossier"]].rename(
+                    columns={"owner_email": "Propriétaire", "nom_dossier": "Dossier"}
+                )
+                st.dataframe(df_adm, use_container_width=True, hide_index=True)
+                libelles_adm = [f"{r['nom_dossier']} ({r['owner_email']})" for r in tous_adm]
+                cible_adm = st.selectbox("Purger un dossier :", libelles_adm, key="adm_purge_vert_sel")
+                if st.button("🗑️ Purger ce dossier", key="adm_purge_vert_btn"):
+                    idx_adm = libelles_adm.index(cible_adm)
+                    sb_client.table("sauvegardes_outils").delete().eq("id", tous_adm[idx_adm]["id"]).execute()
+                    st.success("Dossier purgé.")
+                    st.rerun()
+        except Exception as exc:
+            st.caption(f"Lecture admin indisponible : {exc}")
 
 st.sidebar.markdown("---")
 st.sidebar.caption(MENTION_IDENTITE)
@@ -2472,7 +2521,7 @@ else:
         ex2.download_button("Exporter Excel (.xlsx)", data=build_excel_export(d, b_exp), file_name=f"archetype_vert_{slug}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         ex3.download_button("Rapport TBI-RU (.html)", data=build_tbi_ru_html(d, b_exp).encode("utf-8"), file_name=f"TBI_RU_{slug}.html", mime="text/html")
         if ex4.button("Sauvegarder dans Supabase", key=f"t4_sb_{d['id']}"):
-            if save_vert_to_supabase(sb_client, d, b_exp):
-                st.success("Dossier enregistré dans Supabase (archetype_vert).")
+            if save_vert_to_supabase(sb_client, user_email, d):
+                st.success(f"Dossier « {d['nom_cible']} » enregistré pour {user_email}.")
             else:
-                st.warning("Supabase non configuré ou table absente : conservé en session locale.")
+                st.warning("Sauvegarde Supabase indisponible : conservé en session locale.")
